@@ -1,0 +1,3262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Видео-переходник — Со звуками</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:linear-gradient(135deg,#11112e,#1a1a4a);color:#fff;font-family:Roboto,system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:20px;transition:background 0.3s, color 0.3s;}
+  body.light-theme{background:linear-gradient(135deg,#f0f0f0,#e0e0e0);color:#333;}
+  
+  /* Стили для темы SpeedRun */
+  body.speedrun-theme {
+    background: linear-gradient(135deg, #FFD700, #FFA500, #FFFFFF);
+    color: #333;
+  }
+  body.speedrun-theme .card {
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    box-shadow: 0 8px 40px rgba(255, 215, 0, 0.3);
+  }
+  body.speedrun-theme .btn {
+    background: linear-gradient(90deg, #FFD700, #FF8C00);
+    box-shadow: 0 8px 30px rgba(255, 215, 0, 0.2);
+  }
+  body.speedrun-theme .btn:hover {
+    box-shadow: 0 12px 40px rgba(255, 215, 0, 0.3);
+  }
+  
+  /* Скрываем элементы SpeedRun при открытом модальном окне */
+  body.modal-open .speedrun-timer,
+  body.modal-open .speedrun-start-btn,
+  body.modal-open .give-up-btn {
+    display: none !important;
+  }
+  
+  /* Стили для кнопки входа */
+  .login-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px; /* Слева */
+    background: rgba(0,0,0,0.5);
+    border: none;
+    border-radius: 50px;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    transition: background 0.3s;
+    z-index: 10;
+  }
+  .light-theme .login-btn, .speedrun-theme .login-btn {
+    background: rgba(255,255,255,0.7);
+    color: #333;
+  }
+  .login-btn:hover {
+    background: rgba(255,0,0,0.3);
+  }
+  
+  /* Стили для админ-панели */
+  .admin-panel-btn {
+    position: absolute;
+    top: 80px; /* Под кнопкой профиля для админа */
+    left: 20px;
+    background: rgba(76, 175, 80, 0.7);
+    border: none;
+    border-radius: 50px;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    transition: background 0.3s;
+    z-index: 10;
+    display: none;
+  }
+  .admin-panel-btn:hover {
+    background: rgba(76, 175, 80, 0.9);
+  }
+  
+  /* Стили для кнопки профиля (рядно с кнопкой входа) */
+  .profile-btn {
+    position: absolute;
+    top: 20px;
+    left: 80px; /* Справа от кнопки входа */
+    background: rgba(0, 123, 255, 0.7);
+    border: none;
+    border-radius: 50px;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    transition: background 0.3s;
+    z-index: 10;
+    display: none;
+  }
+  .profile-btn:hover {
+    background: rgba(0, 123, 255, 0.9);
+  }
+  
+  /* Кнопка закрытия модального окна */
+  .close-modal-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.3s;
+    z-index: 20;
+  }
+  .close-modal-btn:hover {
+    background: rgba(255,255,255,0.1);
+  }
+  .light-theme .close-modal-btn, .speedrun-theme .close-modal-btn {
+    color: #333;
+  }
+  .light-theme .close-modal-btn:hover, .speedrun-theme .close-modal-btn:hover {
+    background: rgba(0,0,0,0.1);
+  }
+  
+  /* Кнопка "Назад" в формах */
+  .back-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: transparent;
+    color: #aaa;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: background 0.3s;
+    z-index: 20;
+  }
+  .back-btn:hover {
+    background: rgba(255,255,255,0.1);
+  }
+  .light-theme .back-btn, .speedrun-theme .back-btn {
+    color: #666;
+  }
+  .light-theme .back-btn:hover, .speedrun-theme .back-btn:hover {
+    background: rgba(0,0,0,0.1);
+  }
+  
+  /* Увеличенная стрелка для админ-панели */
+  #closeAdminPanel {
+    font-size: 30px !important;
+    font-weight: bold !important;
+    top: 5px !important;
+    left: 5px !important;
+  }
+  
+  .card{
+    width:100%;
+    max-width:900px;
+    background:rgba(30,30,60,0.7);
+    border-radius:16px;
+    padding:28px;
+    text-align:center;
+    box-shadow:0 8px 40px rgba(0,0,0,0.6);
+    animation:cardIn .35s ease;
+    transition:background 0.3s;
+    margin-bottom:40px;
+    margin-top: 80px; /* Для обычного режима */
+  }
+  
+  /* Для режима SpeedRun - отступ больше */
+  body.speedrun-theme .card {
+    margin-top: 140px;
+  }
+  
+  .light-theme .card{
+    background:rgba(255,255,255,0.85);
+    color:#333;
+    box-shadow:0 8px 40px rgba(0,0,0,0.15);
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  h1{
+    font-family:Montserrat, sans-serif;
+    font-weight:700;
+    font-size:clamp(20px,3.6vw,34px);
+    background:linear-gradient(90deg,#ff0000,#ff6a6a);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    margin-bottom:8px;
+  }
+  .light-theme h1{background:linear-gradient(90deg,#d40000,#ff3333);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .speedrun-theme h1 {
+    background: linear-gradient(90deg, #FF8C00, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  p.lead{color:#cfcfcf;margin-bottom:18px}
+  .light-theme p.lead{color:#555;}
+  .speedrun-theme p.lead { color: #666; }
+  .btn{
+    display:inline-flex;
+    gap:10px;
+    align-items:center;
+    background:#ff0000;
+    color:#fff;
+    border:none;
+    padding:14px 22px;
+    border-radius:999px;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 8px 30px rgba(255,0,0,0.08);
+    transition:transform .12s ease,box-shadow .12s;
+    font-family:Montserrat, sans-serif;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:hover{box-shadow:0 12px 40px rgba(255,0,0,0.14)}
+  .modal{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7));
+    z-index:40;
+    padding:20px;
+  }
+  .light-theme .modal{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.5));}
+  .speedrun-theme .modal { background: linear-gradient(rgba(255, 215, 0, 0.7), rgba(255, 140, 0, 0.7)); }
+  .modal-inner{
+    width:100%;
+    max-width:920px;
+    max-height:85vh; /* Ограничение высоты для мобильных */
+    background:#0f0f12;
+    border-radius:12px;
+    padding:28px;
+    box-shadow:0 12px 50px rgba(0,0,0,0.6);
+    position:relative;
+    transform:translateY(0);
+    opacity:1;
+    transition:opacity .28s ease, transform .28s ease;
+    overflow-y: auto; /* Добавляем прокрутку */
+  }
+  .light-theme .modal-inner{background:#f8f8f8;color:#333;}
+  .speedrun-theme .modal-inner {
+    background: rgba(255, 255, 255, 0.95);
+    color: #333;
+    box-shadow: 0 12px 50px rgba(255, 215, 0, 0.3);
+  }
+  .modal-hide { opacity:0; transform:translateY(8px); }
+  .choice{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .choice button{padding:9px 14px;border-radius:8px;border:none;background:#222;color:#fff;cursor:pointer}
+  .choice button:hover{background:#ff0000}
+  .light-theme .choice button{background:#ddd;color:#333;}
+  .light-theme .choice button:hover{background:#ff0000;color:#fff;}
+  .speedrun-theme .choice button {
+    background: #FFD700;
+    color: #333;
+  }
+  .speedrun-theme .choice button:hover {
+    background: #FF8C00;
+    color: #fff;
+  }
+  
+  /* НОВЫЕ СТИЛИ ДЛЯ ТАЙМЕРА SPEEDRUN */
+  .speedrun-timer {
+    position: absolute;
+    top: 60px; /* Над карточкой */
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: #FFD700;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: bold;
+    z-index: 100;
+    border: 2px solid #FFD700;
+    display: none;
+  }
+  .speedrun-theme .speedrun-timer {
+    display: block;
+    background: rgba(255, 255, 255, 0.9);
+    color: #FF8C00;
+    border: 2px solid #FF8C00;
+  }
+  
+  /* НОВЫЕ КНОПКИ SPEEDRUN */
+  .speedrun-start-btn {
+    position: absolute;
+    top: 20px; /* Над таймером */
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 255, 0, 0.8);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    z-index: 100;
+    display: none;
+  }
+  .speedrun-theme .speedrun-start-btn {
+    display: block;
+  }
+  
+  .give-up-btn {
+    position: absolute;
+    top: 20px; /* Над таймером */
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 0, 0, 0.8);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    z-index: 100;
+    display: none;
+  }
+  .speedrun-theme .give-up-btn {
+    display: block;
+  }
+  
+  .progress{height:12px;background:#292a33;border-radius:999px;overflow:hidden;margin-top:12px}
+  .light-theme .progress{background:#ddd;}
+  .speedrun-theme .progress { background: #FFD700; }
+  .bar{height:100%;width:0%;background:linear-gradient(90deg,#ff0000,#ff7575);transition:width .28s linear}
+  .speedrun-theme .bar { background: linear-gradient(90deg, #FF8C00, #FFD700); }
+  
+  /* Стили для статистики */
+  .stats-container {
+    max-height: 200px; /* Уменьшена высота для мобильных */
+    overflow-y: auto;
+    margin-top: 20px;
+    padding-right: 10px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat-item {
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+    border-radius: 8px;
+    text-align: left;
+  }
+  .light-theme .stat-item, .speedrun-theme .stat-item {
+    background: rgba(0,0,0,0.05);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: #aaa;
+    margin-bottom: 3px;
+  }
+  .light-theme .stat-label, .speedrun-theme .stat-label {
+    color: #666;
+  }
+  .stat-value {
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+  }
+  .light-theme .stat-value, .speedrun-theme .stat-value {
+    color: #333;
+  }
+  
+  /* Загрузка аватара */
+  .avatar-upload {
+    text-align: center;
+    margin: 15px 0;
+  }
+  .avatar-preview {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto 15px;
+    border: 3px solid #ff0000;
+    cursor: pointer;
+  }
+  .avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  /* Модальное окно для предпросмотра аватара */
+  .avatar-fullscreen-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.9);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .avatar-fullscreen-modal img {
+    max-width: 80%;
+    max-height: 80%;
+    border-radius: 10px;
+    box-shadow: 0 0 50px rgba(255,255,255,0.1);
+  }
+  
+  /* Переключатель режима */
+  .mode-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 0;
+    padding: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+  }
+  .light-theme .mode-toggle, .speedrun-theme .mode-toggle {
+    background: rgba(0,0,0,0.05);
+  }
+  .mode-label {
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 25px;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 25px;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+  }
+  input:checked + .slider {
+    background-color: #FFD700;
+  }
+  input:checked + .slider:before {
+    transform: translateX(25px);
+  }
+  
+  .skip-inline{display:inline-block;margin-top:12px;background:#ff4b4b;border:none;color:#fff;padding:10px 12px;border-radius:8px;cursor:pointer;}
+  .skip-inline[disabled]{opacity:.55;cursor:not-allowed}
+  .ad-content{padding-top:6px; line-height:1.45; font-size:16px; color:#e9e9e9}
+  .light-theme .ad-content{color:#333;}
+  .speedrun-theme .ad-content { color: #333; }
+  .btn-link{display:inline-block;margin-top:10px;background:#ff0000;color:#fff;padding:12px 16px;border-radius:8px;text-decoration:none;font-weight:700}
+  .ttt-board{margin:10px auto;display:grid;grid-template-columns:repeat(3,96px);grid-gap:8px;justify-content:center;user-select:none;}
+  .ttt-cell{width:96px;height:96px;background:#18181b;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:44px;cursor:pointer;transition:transform .12s ease,background .12s;box-shadow:inset 0 -6px 18px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.02);transform-origin:center;}
+  .ttt-cell:hover{transform:translateY(-4px) scale(1.03);background:#202025}
+  .light-theme .ttt-cell{background:#e8e8e8;box-shadow:inset 0 -6px 18px rgba(0,0,0,0.1);}
+  .light-theme .ttt-cell:hover{background:#d8d8d8;}
+  .speedrun-theme .ttt-cell {
+    background: #FFF8DC;
+    box-shadow: inset 0 -6px 18px rgba(255, 215, 0, 0.1);
+  }
+  .speedrun-theme .ttt-cell:hover {
+    background: #FFE4B5;
+  }
+  
+  .ttt-cell.x{color:#ff3b3b;text-shadow:0 6px 20px rgba(255,50,50,0.06);font-weight:800}
+  .ttt-cell.o{color:#33b7ff;text-shadow:0 6px 20px rgba(30,150,255,0.06);font-weight:800}
+  .ttt-cell.win{box-shadow:0 0 30px rgba(255,255,255,0.06),0 10px 40px rgba(0,0,0,0.7);background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.006))}
+  .light-theme .ttt-cell.win{box-shadow:0 0 30px rgba(0,0,0,0.1),0 10px 40px rgba(0,0,0,0.2);}
+  .ttt-msg{margin-top:10px;color:#dcdcdc;font-weight:600}
+  .light-theme .ttt-msg{color:#333;}
+  .speedrun-theme .ttt-msg { color: #333; }
+  .quiz-q{font-size:18px;margin-bottom:12px}
+  .light-theme .quiz-q{color:#333;}
+  .speedrun-theme .quiz-q { color: #333; }
+  .quiz-opts{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .quiz-opts button{padding:10px 14px;border-radius:8px;background:#222;border:none;color:#fff;cursor:pointer}
+  .quiz-opts button:hover{background:#ff0000}
+  .light-theme .quiz-opts button{background:#ddd;color:#333;}
+  .light-theme .quiz-opts button:hover{background:#ff0000;color:#fff;}
+  .speedrun-theme .quiz-opts button {
+    background: #FFD700;
+    color: #333;
+  }
+  .speedrun-theme .quiz-opts button:hover {
+    background: #FF8C00;
+    color: #fff;
+  }
+  
+  .small{font-size:13px;color:#bbb}
+  .light-theme .small{color:#666;}
+  .speedrun-theme .small { color: #666; }
+  textarea#comment{width:100%;height:100px;padding:10px;border-radius:8px;border:1px solid #222;background:#09090b;color:#fff}
+  .light-theme textarea#comment{background:#fff;color:#333;border:1px solid #ccc;}
+  .speedrun-theme textarea#comment {
+    background: #fff;
+    color: #333;
+    border: 1px solid #FFD700;
+  }
+  
+  .stars{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .star{font-size:56px;cursor:pointer;color:#666;line-height:1}
+  .star.active{color:#ffd54f}
+  .result-good{color:#9fff9f;font-weight:700}
+  .result-bad{color:#ff9c9c;font-weight:700}
+  
+  /* Стили для Морского боя - ИСПРАВЛЕННЫЕ ДЛЯ ПОЛНОГО ЭКРАНА */
+  .battleship-container { 
+    display: flex; 
+    flex-wrap: wrap; 
+    justify-content: center; 
+    gap: 15px; 
+    margin: 15px 0; 
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+  }
+  .battleship-board { 
+    display: grid; 
+    grid-template-columns: repeat(10, 32px); 
+    grid-gap: 2px; 
+    user-select: none; 
+  }
+  .battleship-cell { 
+    width: 32px; 
+    height: 32px; 
+    background: #1a1a2e; 
+    border-radius: 3px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 12px; 
+    cursor: pointer; 
+    border: 1px solid #2d2d4d; 
+    transition: background 0.2s; 
+  }
+  .light-theme .battleship-cell { background: #e8e8f0; border: 1px solid #b8b8c8; }
+  .speedrun-theme .battleship-cell {
+    background: #FFF8DC;
+    border: 1px solid #FFD700;
+  }
+  
+  .battleship-cell:hover { background: #252547; }
+  .light-theme .battleship-cell:hover { background: #d0d0e0; }
+  .speedrun-theme .battleship-cell:hover { background: #FFE4B5; }
+  
+  .cell-ship { background: #33b7ff; }
+  .light-theme .cell-ship { background: #33b7ff; }
+  .speedrun-theme .cell-ship { background: #FF8C00; }
+  
+  .cell-hit { background: #4caf50 !important; color: white; position: relative; }
+  .cell-hit::after { content: "•"; font-size: 18px; }
+  .cell-sunk { background: #ff3b3b !important; color: white; position: relative; }
+  .cell-sunk::after { content: "✕"; font-size: 14px; }
+  .cell-miss { background: #55557a; color: #ccc; }
+  .light-theme .cell-miss { background: #b0b0c0; color: #666; }
+  .speedrun-theme .cell-miss { background: #FFD700; color: #333; }
+  
+  .cell-blocked { background: #55557a; color: #ccc; }
+  .light-theme .cell-blocked { background: #b0b0c0; color: #666; }
+  .speedrun-theme .cell-blocked { background: #FFA500; color: #333; }
+  
+  .player-board .battleship-cell { cursor: default; }
+  .player-board .battleship-cell:hover { background: #1a1a2e; }
+  .light-theme .player-board .battleship-cell:hover { background: #e8e8f0; }
+  .speedrun-theme .player-board .battleship-cell:hover { background: #FFF8DC; }
+  
+  .ship-counter { display: flex; justify-content: space-around; margin: 10px 0; font-size: 14px; }
+  .turn-indicator { text-align: center; margin: 10px 0; padding: 8px 15px; border-radius: 8px; font-weight: bold; font-size: 16px; }
+  .player-turn { background: rgba(76, 175, 80, 0.2); color: #4caf50; border: 2px solid #4caf50; }
+  .bot-turn { background: rgba(255, 59, 59, 0.2); color: #ff3b3b; border: 2px solid #ff3b3b; }
+  .speedrun-theme .player-turn {
+    background: rgba(255, 215, 0, 0.2);
+    color: #FF8C00;
+    border: 2px solid #FF8C00;
+  }
+  .speedrun-theme .bot-turn {
+    background: rgba(255, 140, 0, 0.2);
+    color: #FF4500;
+    border: 2px solid #FF4500;
+  }
+  
+  /* Тема и футер */
+  .theme-toggle { 
+    position: absolute; 
+    top: 20px; 
+    right: 20px; 
+    background: rgba(0,0,0,0.5); 
+    border: none; 
+    border-radius: 50px; 
+    width: 50px; 
+    height: 50px; 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    color: white; 
+    font-size: 20px; 
+    transition: background 0.3s; 
+    z-index: 10; 
+  }
+  .light-theme .theme-toggle, .speedrun-theme .theme-toggle { 
+    background: rgba(255,255,255,0.7); 
+    color: #333; 
+  }
+  .theme-toggle:hover { background: rgba(255,0,0,0.3); }
+  
+  .footer { 
+    margin-top: 150px; /* Увеличен отступ для опускания футера */
+    text-align: center; 
+    font-size: 14px; 
+    color: #aaa; 
+    padding: 15px; 
+    border-top: 1px solid rgba(255,255,255,0.1); 
+    width: 100%; 
+    max-width: 900px; 
+    position: relative;
+  }
+  .light-theme .footer { 
+    color: #666; 
+    border-top: 1px solid rgba(0,0,0,0.1); 
+  }
+  .speedrun-theme .footer {
+    color: #333;
+    border-top: 1px solid #FFD700;
+  }
+  
+  .timer { font-family: monospace; margin: 5px 0; }
+  
+  /* Окно завершения SpeedRun */
+  .speedrun-complete {
+    text-align: center;
+    padding: 20px;
+  }
+  .speedrun-time {
+    font-size: 36px;
+    font-family: monospace;
+    color: #FFD700;
+    font-weight: bold;
+    margin: 20px 0;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  }
+  .speedrun-theme .speedrun-time {
+    color: #FF8C00;
+    text-shadow: 0 0 10px rgba(255, 140, 0, 0.5);
+  }
+  
+  /* Стили для профиля */
+  .profile-header {
+    text-align: center; /* Центрируем текст под аватаркой */
+    margin-bottom: 20px;
+    position: relative;
+  }
+  
+  .profile-back-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: transparent;
+    color: #aaa;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px; /* Увеличен размер */
+    font-weight: bold; /* Сделано жирнее */
+    transition: background 0.3s;
+    z-index: 20;
+  }
+  .profile-back-btn:hover {
+    background: rgba(255,255,255,0.1);
+  }
+  
+  .profile-username {
+    margin-top: 10px;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+  }
+  
+  .profile-status {
+    text-align: center;
+    margin: 5px 0 20px 0;
+    font-size: 14px;
+    color: #4CAF50;
+  }
+  
+  .profile-info {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  
+  .profile-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 25;
+  }
+  
+  .profile-menu-btn {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background 0.3s;
+  }
+  
+  .profile-menu-btn:hover {
+    background: rgba(255,255,255,0.1);
+  }
+  
+  .profile-menu {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    background: #1a1a2e;
+    border-radius: 8px;
+    padding: 10px;
+    min-width: 200px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    display: none;
+    z-index: 30;
+  }
+  
+  .profile-menu.show {
+    display: block;
+  }
+  
+  .profile-menu-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background 0.3s;
+    text-align: left;
+  }
+  
+  .profile-menu-item:hover {
+    background: rgba(255,255,255,0.1);
+  }
+  
+  .username-input-container {
+    margin: 15px 0;
+  }
+  
+  .username-input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #222;
+    background: #09090b;
+    color: white;
+    margin-top: 5px;
+  }
+  
+  .username-status {
+    font-size: 12px;
+    margin-top: 5px;
+    min-height: 16px;
+  }
+  
+  .username-available {
+    color: #4CAF50;
+  }
+  
+  .username-taken {
+    color: #ff3b3b;
+  }
+  
+  /* Стили для системы уровней - УМЕНЬШЕННЫЕ */
+  .level-container {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+    background: rgba(255,255,255,0.1);
+    padding: 8px;
+    border-radius: 8px;
+  }
+  
+  .level-icon {
+    width: 35px; /* Уменьшено */
+    height: 35px; /* Уменьшено */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px; /* Уменьшено */
+    margin-right: 10px;
+    border-radius: 50%;
+  }
+  
+  .level-info {
+    flex-grow: 1;
+  }
+  
+  .level-text {
+    font-size: 12px; /* Уменьшено */
+    color: #aaa;
+    margin-bottom: 3px;
+  }
+  
+  .level-progress {
+    height: 8px; /* Уменьшено */
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  
+  .level-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #8BC34A);
+    transition: width 0.5s ease;
+  }
+  
+  .xp-text {
+    font-size: 10px; /* Уменьшено */
+    color: #aaa;
+    margin-top: 3px;
+    text-align: center;
+  }
+  
+  /* Адаптация для мобильных */
+  @media (max-width: 768px) {
+    .card {
+      margin-top: 100px;
+      padding: 20px;
+    }
+    
+    body.speedrun-theme .card {
+      margin-top: 160px;
+    }
+    
+    .modal-inner {
+      padding: 20px;
+      max-height: 80vh;
+    }
+    
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .battleship-container {
+      flex-direction: column;
+    }
+    
+    .footer {
+      margin-top: 100px;
+      padding: 10px;
+    }
+    
+    .profile-info {
+      padding: 10px;
+    }
+    
+    .level-container {
+      flex-direction: column;
+      text-align: center;
+    }
+    
+    .level-icon {
+      margin-right: 0;
+      margin-bottom: 8px;
+    }
+    
+    /* Морской бой для мобильных */
+    .battleship-board {
+      grid-template-columns: repeat(10, 28px);
+    }
+    
+    .battleship-cell {
+      width: 28px;
+      height: 28px;
+      font-size: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <button class="login-btn" id="loginBtn">
+    <i class="fas fa-user"></i>
+  </button>
+  
+  <button class="profile-btn" id="profileBtn">
+    <i class="fas fa-user-circle"></i>
+  </button>
+  
+  <button class="admin-panel-btn" id="adminPanelBtn">
+    <i class="fas fa-cogs"></i>
+  </button>
+
+  <button class="theme-toggle" id="themeToggle">
+    <i class="fas fa-moon"></i>
+  </button>
+  
+  <!-- Таймер SpeedRun -->
+  <div class="speedrun-timer" id="speedrunTimer">00:00.000</div>
+  
+  <!-- Кнопки SpeedRun -->
+  <button class="speedrun-start-btn" id="speedrunStartBtn">Начать</button>
+  <button class="give-up-btn" id="giveUpBtn">Сдаться</button>
+
+  <div class="card">
+    <h1>Новый слив сцен Мстители: Судный день</h1>
+    <p class="lead">Эксклюзивный материал, который еще не был показан публике</p>
+    <button class="btn" id="mainBtn" type="button"><i class="fab fa-youtube"></i><span>Смотреть на YouTube</span></button>
+  </div>
+
+  <div class="footer" id="footer">
+    <div>© <span id="currentYear"></span> Видео-переходник</div>
+    <div class="timer">Время на сайте: <span id="timeOnSite">00:00:00</span></div>
+    <div class="timer">Текущее время (UTC+5): <span id="utcTime">--:--:--</span></div>
+  </div>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-inner" id="modalInner"></div>
+  </div>
+
+  <!-- Модальное окно для полного просмотра аватара -->
+  <div class="avatar-fullscreen-modal" id="avatarFullscreenModal">
+    <img id="fullscreenAvatar" src="" alt="Аватар в полном размере">
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+
+/* ================= ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ================= */
+let currentUser = null;
+let isAdmin = false;
+let isSpeedRun = false;
+let speedRunActive = false; // Флаг активного SpeedRun
+let speedRunStartTime = 0;
+let speedRunTimerInterval = null;
+let testingFromAdmin = false;
+let battleshipGameActive = false; // Флаг активной игры в морской бой
+
+/* ================= СИСТЕМА УРОВНЕЙ ================= */
+const LEVELS = [
+  { level: 1, xpRequired: 0, icon: 'fas fa-seedling', color: '#9E9E9E' },
+  { level: 2, xpRequired: 100, icon: 'fas fa-leaf', color: '#4CAF50' },
+  { level: 3, xpRequired: 250, icon: 'fas fa-tree', color: '#2196F3' },
+  { level: 4, xpRequired: 500, icon: 'fas fa-rocket', color: '#9C27B0' },
+  { level: 5, xpRequired: 1000, icon: 'fas fa-crown', color: '#FF9800' },
+  { level: 6, xpRequired: 2000, icon: 'fas fa-fire', color: '#FF5722' },
+  { level: 7, xpRequired: 4000, icon: 'fas fa-bolt', color: '#FFEB3B' },
+  { level: 8, xpRequired: 8000, icon: 'fas fa-gem', color: '#E91E63' },
+  { level: 9, xpRequired: 16000, icon: 'fas fa-star', color: '#00BCD4' },
+  { level: 10, xpRequired: 32000, icon: 'fas fa-trophy', color: '#FFD700' }
+];
+
+function calculateLevel(xp) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (xp >= LEVELS[i].xpRequired) {
+      return {
+        level: LEVELS[i].level,
+        icon: LEVELS[i].icon,
+        color: LEVELS[i].color,
+        xp: xp,
+        xpRequired: LEVELS[i].xpRequired,
+        nextLevelXp: i < LEVELS.length - 1 ? LEVELS[i + 1].xpRequired : LEVELS[i].xpRequired
+      };
+    }
+  }
+  return {
+    level: 1,
+    icon: 'fas fa-seedling',
+    color: '#9E9E9E',
+    xp: xp,
+    xpRequired: 0,
+    nextLevelXp: 100
+  };
+}
+
+function addXP(username, xpToAdd) {
+  const users = JSON.parse(localStorage.getItem('users'));
+  const userIndex = users.findIndex(u => u.username === username);
+  
+  if (userIndex !== -1) {
+    const user = users[userIndex];
+    user.xp = (user.xp || 0) + xpToAdd;
+    
+    // Ограничиваем максимальный опыт до последнего уровня
+    const maxXp = LEVELS[LEVELS.length - 1].xpRequired;
+    if (user.xp > maxXp) {
+      user.xp = maxXp;
+    }
+    
+    localStorage.setItem('users', JSON.stringify(users));
+    
+    if (currentUser && currentUser.username === username) {
+      currentUser.xp = user.xp;
+    }
+    
+    return user.xp;
+  }
+  return 0;
+}
+
+function getLevelInfo(username) {
+  const users = JSON.parse(localStorage.getItem('users'));
+  const user = users.find(u => u.username === username);
+  const xp = user?.xp || 0;
+  return calculateLevel(xp);
+}
+
+/* ================= ПРЕДПРОСМОТР АВАТАРА ================= */
+const avatarFullscreenModal = document.getElementById('avatarFullscreenModal');
+const fullscreenAvatar = document.getElementById('fullscreenAvatar');
+
+// Закрытие модального окна аватара при клике
+avatarFullscreenModal.onclick = function() {
+  this.style.display = 'none';
+};
+
+// Закрытие при нажатии ESC
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && avatarFullscreenModal.style.display === 'flex') {
+    avatarFullscreenModal.style.display = 'none';
+  }
+});
+
+/* ================= СИСТЕМА ВХОДА ================= */
+const loginBtn = document.getElementById('loginBtn');
+const adminPanelBtn = document.getElementById('adminPanelBtn');
+const profileBtn = document.getElementById('profileBtn');
+const speedrunTimer = document.getElementById('speedrunTimer');
+const speedrunStartBtn = document.getElementById('speedrunStartBtn');
+const giveUpBtn = document.getElementById('giveUpBtn');
+
+// Инициализация хранилища
+if (!localStorage.getItem('users')) {
+  localStorage.setItem('users', JSON.stringify([]));
+}
+
+if (!localStorage.getItem('stats')) {
+  localStorage.setItem('stats', JSON.stringify({}));
+}
+
+// Статистика по умолчанию
+const defaultStats = {
+  totalTime: 0,
+  bestTime: null,
+  attempts: 0,
+  wrongAnswers: 0,
+  averageTime: 0,
+  shipsSunk: 0,
+  tttLosses: 0,
+  mathSolved: 0,
+  totalClicks: 0,
+  adsWatched: 0,
+  speedrunAttempts: 0,
+  speedrunCompletions: 0,
+  totalXP: 0
+};
+
+// Функции работы со статистикой
+function getStats(username) {
+  const stats = JSON.parse(localStorage.getItem('stats')) || {};
+  return stats[username] ? {...defaultStats, ...stats[username]} : {...defaultStats};
+}
+
+function saveStats(username, stats) {
+  const allStats = JSON.parse(localStorage.getItem('stats')) || {};
+  allStats[username] = stats;
+  localStorage.setItem('stats', JSON.stringify(allStats));
+}
+
+function updateStat(username, statName, value) {
+  const stats = getStats(username);
+  if (statName === 'bestTime') {
+    if (!stats.bestTime || value < stats.bestTime) {
+      stats[statName] = value;
+    }
+  } else if (statName === 'averageTime') {
+    stats.averageTime = stats.totalTime / (stats.attempts || 1);
+  } else {
+    stats[statName] = value;
+  }
+  saveStats(username, stats);
+  return stats;
+}
+
+function incrementStat(username, statName, amount = 1) {
+  const stats = getStats(username);
+  stats[statName] = (stats[statName] || 0) + amount;
+  if (statName === 'attempts') {
+    stats.averageTime = stats.totalTime / (stats.attempts || 1);
+  }
+  saveStats(username, stats);
+  return stats[statName];
+}
+
+// Функция открытия окна входа
+function showLoginModal() {
+  openModal(`
+    <h3>Вход в систему</h3>
+    <div style="text-align: left; margin-top: 20px;">
+      <button id="userLoginBtn" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        <i class="fas fa-user"></i> Войти как пользователь
+      </button>
+      <button id="adminLoginBtn" style="width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        <i class="fas fa-user-shield"></i> Войти как администратор
+      </button>
+      <button id="registerBtn" style="width: 100%; padding: 12px; margin-top: 10px; background: #6c757d; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        <i class="fas fa-user-plus"></i> Зарегистрироваться
+      </button>
+      <button id="backToMainFromLogin" style="width: 100%; margin-top: 10px; padding: 10px; background: #555; color: white; border: none; border-radius: 8px; cursor: pointer; text-align: center;">
+        ← Назад
+      </button>
+    </div>
+  `);
+  
+  document.getElementById('backToMainFromLogin').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth();
+  };
+  
+  document.getElementById('userLoginBtn').onclick = () => showUserLogin();
+  document.getElementById('adminLoginBtn').onclick = () => showAdminLogin();
+  document.getElementById('registerBtn').onclick = () => showRegistration();
+}
+
+// Вход пользователя
+function showUserLogin() {
+  openModal(`
+    <h3>Вход пользователя</h3>
+    <div style="text-align: left; margin-top: 20px;">
+      <div style="margin-bottom: 15px;">
+        <label>Логин:</label>
+        <input type="text" id="userUsername" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;">
+      </div>
+      <div style="margin-bottom: 20px;">
+        <label>Пароль:</label>
+        <input type="password" id="userPassword" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;">
+      </div>
+      <button id="userLoginSubmit" style="width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        Войти
+      </button>
+      <button id="backToLogin" style="width: 100%; margin-top: 10px; padding: 10px; background: #555; color: white; border: none; border-radius: 8px; cursor: pointer; text-align: center;">
+        ← Назад
+      </button>
+    </div>
+  `);
+  
+  document.getElementById('backToLogin').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth(() => showLoginModal());
+  };
+  
+  document.getElementById('userLoginSubmit').onclick = () => {
+    const username = document.getElementById('userUsername').value;
+    const password = document.getElementById('userPassword').value;
+    const users = JSON.parse(localStorage.getItem('users'));
+    
+    const user = users.find(u => u.username === username && u.password === password);
+    
+    if (user) {
+      currentUser = user;
+      isAdmin = false;
+      AudioEngine.playSuccess();
+      openModal('<h3>Успешный вход!</h3><p>Добро пожаловать, ' + username + '!</p>');
+      setTimeout(() => {
+        closeModalSmooth(() => {
+          updateLoginUI();
+        });
+      }, 1000);
+    } else {
+      AudioEngine.playWrong();
+      alert('Неверный логин или пароль!');
+    }
+  };
+}
+
+// Вход администратора
+function showAdminLogin() {
+  openModal(`
+    <h3>Вход администратора</h3>
+    <div style="text-align: left; margin-top: 20px;">
+      <div style="margin-bottom: 15px;">
+        <label>Логин:</label>
+        <input type="text" id="adminUsername" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;">
+      </div>
+      <div style="margin-bottom: 20px;">
+        <label>Пароль:</label>
+        <input type="password" id="adminPassword" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;">
+      </div>
+      <button id="adminLoginSubmit" style="width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        Войти
+      </button>
+      <button id="backToLoginFromAdmin" style="width: 100%; margin-top: 10px; padding: 10px; background: #555; color: white; border: none; border-radius: 8px; cursor: pointer; text-align: center;">
+        ← Назад
+      </button>
+    </div>
+  `);
+  
+  document.getElementById('backToLoginFromAdmin').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth(() => showLoginModal());
+  };
+  
+  document.getElementById('adminLoginSubmit').onclick = () => {
+    const username = document.getElementById('adminUsername').value;
+    const password = document.getElementById('adminPassword').value;
+    
+    if (username === 'Monger17' && password === '09171103') {
+      currentUser = { username: 'Monger17', isAdmin: true, speedrunEnabled: false, xp: 0 };
+      isAdmin = true;
+      AudioEngine.playSuccess();
+      openModal('<h3>Успешный вход!</h3><p>Добро пожаловать, администратор!</p>');
+      setTimeout(() => {
+        closeModalSmooth(() => {
+          updateLoginUI();
+        });
+      }, 1000);
+    } else {
+      AudioEngine.playWrong();
+      alert('Неверный логин или пароль администратора!');
+    }
+  };
+}
+
+// Регистрация пользователя
+function showRegistration() {
+  openModal(`
+    <h3>Регистрация</h3>
+    <div style="text-align: left; margin-top: 20px;">
+      <div style="margin-bottom: 15px;">
+        <label>Логин:</label>
+        <input type="text" id="regUsername" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;">
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label>Пароль:</label>
+        <input type="password" id="regPassword" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;">
+      </div>
+      <div style="margin-bottom: 20px;">
+        <label>Подтвердите пароль:</label>
+        <input type="password" id="regConfirmPassword" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;">
+      </div>
+      <button id="registerSubmit" style="width: 100%; padding: 12px; background: #6c757d; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        Зарегистрироваться
+      </button>
+      <button id="backToLoginFromReg" style="width: 100%; margin-top: 10px; padding: 10px; background: #555; color: white; border: none; border-radius: 8px; cursor: pointer; text-align: center;">
+        ← Назад
+      </button>
+    </div>
+  `);
+  
+  document.getElementById('backToLoginFromReg').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth(() => showLoginModal());
+  };
+  
+  document.getElementById('registerSubmit').onclick = () => {
+    const username = document.getElementById('regUsername').value;
+    const password = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirmPassword').value;
+    
+    if (!username || !password) {
+      AudioEngine.playWrong();
+      alert('Заполните все поля!');
+      return;
+    }
+    
+    if (password !== confirmPassword) {
+      AudioEngine.playWrong();
+      alert('Пароли не совпадают!');
+      return;
+    }
+    
+    const users = JSON.parse(localStorage.getItem('users'));
+    
+    if (users.some(u => u.username === username)) {
+      AudioEngine.playWrong();
+      alert('Пользователь с таким логином уже существует!');
+      return;
+    }
+    
+    const newUser = { 
+      username, 
+      password,
+      avatar: '',
+      speedrunEnabled: false,
+      displayName: username,
+      userStatus: 'online',
+      lastSeen: Date.now(),
+      customUsername: '', // Юзернейм будет задан позже
+      joinDate: new Date().toLocaleDateString(),
+      xp: 0 // Начальный опыт
+    };
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+    
+    // Создаем начальную статистику
+    const stats = getStats(username);
+    saveStats(username, stats);
+    
+    currentUser = newUser;
+    isAdmin = false;
+    AudioEngine.playSuccess();
+    openModal('<h3>Регистрация успешна!</h3><p>Добро пожаловать, ' + username + '!</p><p>Не забудьте задать юзернейм в настройках профиля!</p>');
+    setTimeout(() => {
+      closeModalSmooth(() => {
+        updateLoginUI();
+      });
+    }, 1500);
+  };
+}
+
+// Показать профиль
+function showProfile() {
+  if (!currentUser) return;
+  
+  const stats = getStats(currentUser.username);
+  const avatarUrl = currentUser.avatar || 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+  const levelInfo = getLevelInfo(currentUser.username);
+  
+  // Определяем статус
+  let statusText = 'В сети';
+  let statusColor = '#4CAF50';
+  const lastSeen = currentUser.lastSeen || Date.now();
+  const timeDiff = Date.now() - lastSeen;
+  
+  if (timeDiff > 24 * 60 * 60 * 1000) { // Более суток
+    statusText = 'Был давно';
+    statusColor = '#F44336';
+  } else if (timeDiff > 5 * 60 * 1000) { // Более 5 минут
+    statusText = 'Был недавно';
+    statusColor = '#FF9800';
+  }
+  
+  // Расчет прогресса до следующего уровня
+  const xpForNextLevel = levelInfo.nextLevelXp - levelInfo.xpRequired;
+  const xpInCurrentLevel = levelInfo.xp - levelInfo.xpRequired;
+  const progressPercent = xpForNextLevel > 0 ? (xpInCurrentLevel / xpForNextLevel) * 100 : 100;
+  
+  openModal(`
+    <button class="profile-back-btn" id="closeProfile">←</button>
+    
+    <div class="profile-actions">
+      <button class="profile-menu-btn" id="profileMenuBtn">
+        <i class="fas fa-ellipsis-v"></i>
+      </button>
+      <div class="profile-menu" id="profileMenu">
+        <div class="profile-menu-item" id="editInfoBtn">
+          <i class="fas fa-edit"></i> Изменить информацию
+        </div>
+        <div class="profile-menu-item" id="changeAvatarBtn">
+          <i class="fas fa-image"></i> Выбрать аватар
+        </div>
+        <div class="profile-menu-item" id="copyLinkBtn">
+          <i class="fas fa-link"></i> Копировать ссылку
+        </div>
+      </div>
+    </div>
+    
+    <div class="avatar-upload">
+      <div class="avatar-preview" id="avatarPreviewContainer">
+        <img src="${avatarUrl}" id="avatarPreview" alt="Аватар">
+      </div>
+    </div>
+    
+    <div class="profile-username">${currentUser.displayName || currentUser.username}</div>
+    <div class="profile-status" style="color: ${statusColor}">${statusText}</div>
+    
+    <div class="level-container">
+      <div class="level-icon" style="background: ${levelInfo.color}; color: white;">
+        <i class="${levelInfo.icon}"></i>
+      </div>
+      <div class="level-info">
+        <div class="level-text">Уровень ${levelInfo.level}</div>
+        <div class="level-progress">
+          <div class="level-progress-bar" style="width: ${progressPercent}%"></div>
+        </div>
+        <div class="xp-text">${levelInfo.xp - levelInfo.xpRequired}/${xpForNextLevel} XP</div>
+      </div>
+    </div>
+    
+    <div class="profile-info">
+      <h4>Информация об профиле:</h4>
+      <div style="margin: 10px 0;">
+        <div style="font-size: 12px; color: #aaa;">Юзернейм:</div>
+        <div style="font-size: 16px; font-weight: bold;">${currentUser.customUsername || 'Не задан'}</div>
+        ${!currentUser.customUsername ? '<div style="font-size: 12px; color: #FF9800; margin-top: 5px;">Задайте юзернейм в настройках профиля!</div>' : ''}
+      </div>
+      <div style="margin: 10px 0;">
+        <div style="font-size: 12px; color: #aaa;">Дата регистрации:</div>
+        <div style="font-size: 14px;">${currentUser.joinDate || new Date().toLocaleDateString()}</div>
+      </div>
+      <div style="margin: 10px 0;">
+        <div style="font-size: 12px; color: #aaa;">Всего опыта:</div>
+        <div style="font-size: 14px; font-weight: bold; color: #FFD700;">${levelInfo.xp} XP</div>
+      </div>
+    </div>
+    
+    <div class="mode-toggle">
+      <span class="mode-label">Режим SpeedRun</span>
+      <label class="switch">
+        <input type="checkbox" id="speedrunToggle" ${currentUser.speedrunEnabled ? 'checked' : ''}>
+        <span class="slider"></span>
+      </label>
+    </div>
+    
+    <div style="margin: 20px 0;">
+      <h4 style="text-align: left;">Статистика:</h4>
+      <div class="stats-container">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label">Общее время</div>
+            <div class="stat-value">${formatTime(stats.totalTime)}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Лучшее время</div>
+            <div class="stat-value">${stats.bestTime ? formatSpeedRunTime(stats.bestTime / 1000) : 'Нет'}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Попытки</div>
+            <div class="stat-value">${stats.attempts}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Ошибки</div>
+            <div class="stat-value">${stats.wrongAnswers}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Потоплено кораблей</div>
+            <div class="stat-value">${stats.shipsSunk}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Поражения в КН</div>
+            <div class="stat-value">${stats.tttLosses}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Решено примеров</div>
+            <div class="stat-value">${stats.mathSolved}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Всего кликов</div>
+            <div class="stat-value">${stats.totalClicks}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Реклам просмотрено</div>
+            <div class="stat-value">${stats.adsWatched}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">SpeedRun попыток</div>
+            <div class="stat-value">${stats.speedrunAttempts}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">SpeedRun завершено</div>
+            <div class="stat-value">${stats.speedrunCompletions}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Всего опыта</div>
+            <div class="stat-value">${levelInfo.xp} XP</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="margin-top: 20px;">
+      <button id="logoutBtn" style="width: 100%; padding: 12px; background: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        <i class="fas fa-sign-out-alt"></i> Выйти
+      </button>
+    </div>
+  `);
+  
+  document.getElementById('closeProfile').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth();
+  };
+  
+  // Обработчик для предпросмотра аватара
+  document.getElementById('avatarPreviewContainer').onclick = function() {
+    fullscreenAvatar.src = document.getElementById('avatarPreview').src;
+    avatarFullscreenModal.style.display = 'flex';
+  };
+  
+  // Меню профиля
+  const profileMenuBtn = document.getElementById('profileMenuBtn');
+  const profileMenu = document.getElementById('profileMenu');
+  
+  profileMenuBtn.onclick = (e) => {
+    e.stopPropagation();
+    profileMenu.classList.toggle('show');
+  };
+  
+  document.addEventListener('click', (e) => {
+    if (!profileMenu.contains(e.target) && !profileMenuBtn.contains(e.target)) {
+      profileMenu.classList.remove('show');
+    }
+  });
+  
+  // Изменить информацию
+  document.getElementById('editInfoBtn').onclick = () => {
+    showEditInfoModal();
+  };
+  
+  // Выбрать аватар
+  document.getElementById('changeAvatarBtn').onclick = () => {
+    showChangeAvatarModal();
+  };
+  
+  // Копировать ссылку
+  document.getElementById('copyLinkBtn').onclick = () => {
+    const username = currentUser.customUsername || currentUser.username;
+    const link = window.location.origin + '/user/' + username;
+    navigator.clipboard.writeText(link).then(() => {
+      alert('Ссылка скопирована в буфер обмена: ' + link);
+    }).catch(() => {
+      // Fallback для старых браузеров
+      const textArea = document.createElement('textarea');
+      textArea.value = link;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      alert('Ссылка скопирована в буфер обмена: ' + link);
+    });
+    profileMenu.classList.remove('show');
+  };
+  
+  document.getElementById('speedrunToggle').onchange = function() {
+    const users = JSON.parse(localStorage.getItem('users'));
+    const userIndex = users.findIndex(u => u.username === currentUser.username);
+    if (userIndex !== -1) {
+      users[userIndex].speedrunEnabled = this.checked;
+      localStorage.setItem('users', JSON.stringify(users));
+      currentUser.speedrunEnabled = this.checked;
+      updateLoginUI();
+    }
+  };
+  
+  document.getElementById('logoutBtn').onclick = () => {
+    if (confirm('Вы точно хотите выйти из аккаунта?')) {
+      logout();
+    }
+  };
+}
+
+// Изменить информацию профиля
+function showEditInfoModal() {
+  openModal(`
+    <button class="back-btn" id="closeEditInfo">←</button>
+    <h3>Изменение информации</h3>
+    <div style="text-align: left; margin-top: 20px;">
+      <div style="margin-bottom: 15px;">
+        <label>Отображаемое имя:</label>
+        <input type="text" id="displayName" value="${currentUser.displayName || currentUser.username}" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;">
+      </div>
+      <div class="username-input-container">
+        <label>Юзернейм (минимум 4 символа):</label>
+        <input type="text" id="customUsername" value="${currentUser.customUsername || ''}" placeholder="@username" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #222; background: #09090b; color: white; margin-top: 5px;" oninput="checkUsernameAvailability()">
+        <div class="username-status" id="usernameStatus"></div>
+      </div>
+      <div style="margin-top: 20px;">
+        <button id="saveInfoBtn" style="width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer;">
+          Сохранить изменения
+        </button>
+      </div>
+    </div>
+  `);
+  
+  document.getElementById('closeEditInfo').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth(() => showProfile());
+  };
+  
+  window.checkUsernameAvailability = function() {
+    const usernameInput = document.getElementById('customUsername');
+    const usernameStatus = document.getElementById('usernameStatus');
+    const username = usernameInput.value.trim();
+    
+    if (username.length < 4) {
+      usernameStatus.textContent = 'Минимум 4 символа';
+      usernameStatus.className = 'username-status';
+      return false;
+    }
+    
+    if (!username.startsWith('@')) {
+      usernameInput.value = '@' + username;
+      return checkUsernameAvailability();
+    }
+    
+    const users = JSON.parse(localStorage.getItem('users'));
+    const isTaken = users.some(u => u.customUsername === username && u.username !== currentUser.username);
+    
+    if (isTaken) {
+      usernameStatus.textContent = 'Этот юзернейм уже занят';
+      usernameStatus.className = 'username-status username-taken';
+      return false;
+    } else {
+      usernameStatus.textContent = 'Этот юзернейм свободен';
+      usernameStatus.className = 'username-status username-available';
+      return true;
+    }
+  };
+  
+  document.getElementById('saveInfoBtn').onclick = () => {
+    const displayName = document.getElementById('displayName').value.trim();
+    const customUsername = document.getElementById('customUsername').value.trim();
+    
+    if (!displayName) {
+      alert('Имя не может быть пустым!');
+      return;
+    }
+    
+    if (customUsername && !checkUsernameAvailability()) {
+      alert('Пожалуйста, выберите доступный юзернейм!');
+      return;
+    }
+    
+    const users = JSON.parse(localStorage.getItem('users'));
+    const userIndex = users.findIndex(u => u.username === currentUser.username);
+    
+    if (userIndex !== -1) {
+      users[userIndex].displayName = displayName;
+      users[userIndex].customUsername = customUsername || '';
+      localStorage.setItem('users', JSON.stringify(users));
+      
+      currentUser.displayName = displayName;
+      currentUser.customUsername = customUsername || '';
+      
+      AudioEngine.playSuccess();
+      alert('Информация обновлена!');
+      closeModalSmooth(() => showProfile());
+    }
+  };
+}
+
+// Выбор аватара
+function showChangeAvatarModal() {
+  openModal(`
+    <button class="back-btn" id="closeChangeAvatar">←</button>
+    <h3>Выбор аватара</h3>
+    <div style="text-align: center; margin-top: 20px;">
+      <div class="avatar-preview" style="margin-bottom: 20px;">
+        <img src="${currentUser.avatar || 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}" id="newAvatarPreview" alt="Новый аватар">
+      </div>
+      <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
+      <button id="chooseAvatarBtn" style="padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer; margin-bottom: 10px;">
+        <i class="fas fa-upload"></i> Выбрать файл
+      </button>
+      <div style="margin-top: 20px;">
+        <button id="saveAvatarBtn" style="width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer;">
+          Сохранить аватар
+        </button>
+      </div>
+    </div>
+  `);
+  
+  document.getElementById('closeChangeAvatar').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth(() => showProfile());
+  };
+  
+  document.getElementById('chooseAvatarBtn').onclick = () => {
+    document.getElementById('avatarFileInput').click();
+  };
+  
+  document.getElementById('avatarFileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('newAvatarPreview').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  
+  document.getElementById('saveAvatarBtn').onclick = () => {
+    const newAvatar = document.getElementById('newAvatarPreview').src;
+    
+    const users = JSON.parse(localStorage.getItem('users'));
+    const userIndex = users.findIndex(u => u.username === currentUser.username);
+    
+    if (userIndex !== -1) {
+      users[userIndex].avatar = newAvatar;
+      localStorage.setItem('users', JSON.stringify(users));
+      
+      currentUser.avatar = newAvatar;
+      
+      AudioEngine.playSuccess();
+      alert('Аватар обновлен!');
+      closeModalSmooth(() => showProfile());
+    }
+  };
+}
+
+// Выход из системы
+function logout() {
+  currentUser = null;
+  isAdmin = false;
+  isSpeedRun = false;
+  speedRunActive = false;
+  updateLoginUI();
+  stopSpeedRunTimer();
+  AudioEngine.playClick();
+  closeModalSmooth();
+  alert('Вы вышли из системы.');
+}
+
+// Обновление интерфейса входа
+function updateLoginUI() {
+  if (currentUser) {
+    loginBtn.innerHTML = `<i class="fas fa-sign-out-alt"></i>`;
+    loginBtn.title = 'Выйти (' + currentUser.username + ')';
+    loginBtn.onclick = () => {
+      if (confirm('Вы точно хотите выйти из аккаунта?')) {
+        logout();
+      }
+    };
+    
+    profileBtn.style.display = 'flex';
+    profileBtn.title = 'Профиль';
+    profileBtn.onclick = showProfile;
+    
+    if (isAdmin) {
+      adminPanelBtn.style.display = 'flex';
+      adminPanelBtn.title = 'Админ-панель';
+      // Для админа перемещаем профиль рядом с выходом
+      profileBtn.style.left = '20px';
+      profileBtn.style.top = '20px';
+      loginBtn.style.left = '80px';
+      loginBtn.style.top = '20px';
+      adminPanelBtn.style.left = '20px';
+      adminPanelBtn.style.top = '80px';
+    } else {
+      adminPanelBtn.style.display = 'none';
+      // Для обычного пользователя
+      profileBtn.style.left = '80px';
+      profileBtn.style.top = '20px';
+      loginBtn.style.left = '20px';
+      loginBtn.style.top = '20px';
+    }
+    
+    // Проверяем режим SpeedRun
+    if (currentUser.speedrunEnabled) {
+      isSpeedRun = true;
+      document.body.classList.add('speedrun-theme');
+      speedrunStartBtn.style.display = 'block';
+      giveUpBtn.style.display = 'none';
+      speedrunTimer.style.display = 'block';
+      stopSpeedRunTimer();
+    } else {
+      isSpeedRun = false;
+      speedRunActive = false;
+      document.body.classList.remove('speedrun-theme');
+      speedrunStartBtn.style.display = 'none';
+      giveUpBtn.style.display = 'none';
+      speedrunTimer.style.display = 'none';
+      stopSpeedRunTimer();
+    }
+  } else {
+    loginBtn.innerHTML = `<i class="fas fa-user"></i>`;
+    loginBtn.title = 'Войти';
+    loginBtn.onclick = showLoginModal;
+    adminPanelBtn.style.display = 'none';
+    profileBtn.style.display = 'none';
+    isSpeedRun = false;
+    speedRunActive = false;
+    document.body.classList.remove('speedrun-theme');
+    speedrunStartBtn.style.display = 'none';
+    giveUpBtn.style.display = 'none';
+    speedrunTimer.style.display = 'none';
+    stopSpeedRunTimer();
+  }
+}
+
+// Показать админ-панель
+function showAdminPanel() {
+  if (!isAdmin) return;
+  
+  openModal(`
+    <button class="back-btn" id="closeAdminPanel">←</button>
+    <h3>Админ-панель</h3>
+    <p>Выберите капчу для тестирования:</p>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px;">
+      <button class="captcha-btn" data-step="0">Возрастная проверка</button>
+      <button class="captcha-btn" data-step="1">Проверка "Не робот"</button>
+      <button class="captcha-btn" data-step="2">Математическая капча</button>
+      <button class="captcha-btn" data-step="3">Клик-капча (15 раз)</button>
+      <button class="captcha-btn" data-step="4">Проверка авторских прав</button>
+      <button class="captcha-btn" data-step="5">Реклама HitVPN</button>
+      <button class="captcha-btn" data-step="6">Крестики-нолики</button>
+      <button class="captcha-btn" data-step="7">Викторина Marvel</button>
+      <button class="captcha-btn" data-step="8">Реклама чайника</button>
+      <button class="captcha-btn" data-step="9">Морской бой</button>
+      <button class="captcha-btn" data-step="10">Оценка сайта</button>
+      <button class="captcha-btn" data-step="11">Финальная проверка IP</button>
+    </div>
+    <div style="margin-top: 20px;">
+      <button id="resetFlowBtn" style="padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        Сбросить основной поток
+      </button>
+    </div>
+  `);
+  
+  document.getElementById('closeAdminPanel').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth();
+  };
+  
+  // Обработчики для кнопок капч
+  document.querySelectorAll('.captcha-btn').forEach(btn => {
+    btn.onclick = () => {
+      const stepNum = parseInt(btn.dataset.step);
+      testingFromAdmin = true;
+      closeModalSmooth(() => {
+        step = stepNum;
+        mainBtn.click();
+      });
+    };
+  });
+  
+  // Кнопка сброса основного потока
+  document.getElementById('resetFlowBtn').onclick = () => {
+    step = 0;
+    mainBtn.querySelector('span').textContent = 'Смотреть на YouTube';
+    AudioEngine.playClick();
+    alert('Основной поток сброшен к началу!');
+    closeModalSmooth();
+  };
+}
+
+// Инициализация системы входа
+loginBtn.onclick = showLoginModal;
+adminPanelBtn.onclick = showAdminPanel;
+profileBtn.onclick = showProfile;
+updateLoginUI();
+
+/* ================= ФУНКЦИИ SPEEDRUN ================= */
+// Формат времени только для SpeedRun (без часов)
+function formatSpeedRunTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  const ms = Math.floor((seconds % 1) * 1000);
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(3, '0')}`;
+}
+
+// Общий формат времени (для обычного режима)
+function formatTime(seconds, withMs = false) {
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  const ms = Math.floor((seconds % 1) * 1000);
+  
+  if (withMs) {
+    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(3, '0')}`;
+  } else {
+    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+}
+
+function startSpeedRunTimer() {
+  if (!isSpeedRun || !currentUser || !speedRunActive) return;
+  
+  speedRunStartTime = Date.now();
+  clearInterval(speedRunTimerInterval);
+  
+  speedRunTimerInterval = setInterval(() => {
+    const elapsed = Date.now() - speedRunStartTime;
+    speedrunTimer.textContent = formatSpeedRunTime(elapsed / 1000);
+  }, 10);
+  
+  // Увеличиваем счетчик попыток SpeedRun
+  incrementStat(currentUser.username, 'speedrunAttempts');
+}
+
+function stopSpeedRunTimer() {
+  clearInterval(speedRunTimerInterval);
+  speedrunTimer.textContent = '00:00.000';
+}
+
+function getSpeedRunTime() {
+  return Date.now() - speedRunStartTime;
+}
+
+function showSpeedRunComplete() {
+  if (!isSpeedRun || !currentUser || !speedRunActive) return;
+  
+  const time = getSpeedRunTime();
+  const stats = getStats(currentUser.username);
+  
+  // Останавливаем таймер
+  stopSpeedRunTimer();
+  speedRunActive = false;
+  giveUpBtn.style.display = 'none';
+  speedrunStartBtn.style.display = 'block';
+  
+  // Обновляем статистику
+  updateStat(currentUser.username, 'bestTime', time);
+  incrementStat(currentUser.username, 'speedrunCompletions');
+  
+  openModal(`
+    <div class="speedrun-complete">
+      <h2>🎉 Поздравляем! 🎉</h2>
+      <p>Вы успешно прошли все испытания в режиме SpeedRun!</p>
+      <div class="speedrun-time">${formatSpeedRunTime(time / 1000)}</div>
+      <p>${stats.bestTime === time ? '🏆 Новый рекорд! 🏆' : ''}</p>
+      <p>Лучшее время: ${stats.bestTime ? formatSpeedRunTime(stats.bestTime / 1000) : 'Нет'}</p>
+      <div style="margin-top: 30px;">
+        <button id="speedrunOkBtn" style="padding: 12px 24px; background: #FFD700; color: #333; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;">
+          Отлично!
+        </button>
+      </div>
+    </div>
+  `);
+  
+  document.getElementById('speedrunOkBtn').onclick = () => {
+    AudioEngine.playClick();
+    closeModalSmooth();
+  };
+}
+
+// Обработчик кнопки "Начать" SpeedRun
+speedrunStartBtn.onclick = () => {
+  if (!isSpeedRun) return;
+  
+  AudioEngine.playClick();
+  speedRunActive = true;
+  speedrunStartBtn.style.display = 'none';
+  giveUpBtn.style.display = 'block';
+  startSpeedRunTimer();
+  
+  // Сбрасываем поток к началу
+  step = 0;
+  mainBtn.querySelector('span').textContent = 'Смотреть на YouTube';
+  alert('SpeedRun начат! Начните проходить капчи.');
+};
+
+// Обработчик кнопки "Сдаться"
+giveUpBtn.onclick = () => {
+  if (!isSpeedRun || !speedRunActive) return;
+  
+  if (confirm('Вы уверены, что хотите сдаться? Весь прогресс будет потерян.')) {
+    AudioEngine.playClick();
+    resetSpeedRun();
+  }
+};
+
+function resetSpeedRun() {
+  step = 0;
+  mainBtn.querySelector('span').textContent = 'Смотреть на YouTube';
+  stopSpeedRunTimer();
+  speedRunActive = false;
+  giveUpBtn.style.display = 'none';
+  speedrunStartBtn.style.display = 'block';
+  alert('SpeedRun перезапущен! Нажмите "Начать" для старта.');
+}
+
+/* ================= THEME TOGGLE ================= */
+const themeToggle = document.getElementById('themeToggle');
+const body = document.body;
+const themeIcon = themeToggle.querySelector('i');
+
+// Проверяем сохраненную тему
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') {
+  body.classList.add('light-theme');
+  themeIcon.className = 'fas fa-sun';
+}
+
+themeToggle.addEventListener('click', () => {
+  body.classList.toggle('light-theme');
+  if (body.classList.contains('light-theme')) {
+    themeIcon.className = 'fas fa-sun';
+    localStorage.setItem('theme', 'light');
+  } else {
+    themeIcon.className = 'fas fa-moon';
+    localStorage.setItem('theme', 'dark');
+  }
+  AudioEngine.playClick();
+});
+
+/* ================= FOOTER TIMERS ================= */
+const currentYearEl = document.getElementById('currentYear');
+const timeOnSiteEl = document.getElementById('timeOnSite');
+const utcTimeEl = document.getElementById('utcTime');
+
+// Устанавливаем текущий год
+currentYearEl.textContent = new Date().getFullYear();
+
+// Таймер времени на сайте
+let startTime = Date.now();
+function updateTimeOnSite() {
+  const now = Date.now();
+  const diff = now - startTime;
+  const hours = Math.floor(diff / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+  const seconds = Math.floor((diff % 60000) / 1000);
+  timeOnSiteEl.textContent = 
+    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  
+  // Обновляем общее время в статистике
+  if (currentUser) {
+    const stats = getStats(currentUser.username);
+    stats.totalTime = diff / 1000;
+    saveStats(currentUser.username, stats);
+  }
+}
+setInterval(updateTimeOnSite, 1000);
+
+// Текущее время UTC+5
+function updateUTCTime() {
+  const now = new Date();
+  // UTC+5 = добавить 5 часов к UTC
+  const utcPlus5 = new Date(now.getTime() + (5 * 60 * 60 * 1000));
+  const hours = utcPlus5.getUTCHours();
+  const minutes = utcPlus5.getUTCMinutes();
+  const seconds = utcPlus5.getUTCSeconds();
+  utcTimeEl.textContent = 
+    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+setInterval(updateUTCTime, 1000);
+updateUTCTime();
+
+/* ================= AUDIO (Web Audio API) ================= */
+const AudioEngine = (() => {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(freq, type='sine', duration=0.12, gain=0.12, when=0){
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.value = 0.0001;
+    o.connect(g);
+    g.connect(ctx.destination);
+    const now = ctx.currentTime + when;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gain, now + 0.01);
+    o.start(now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    o.stop(now + duration + 0.02);
+  }
+
+  function playClick(){ playTone(800, 'square', 0.06, 0.06); }
+  function playCorrect(){ playTone(1000, 'sine', 0.14, 0.12); playTone(1400, 'sine', 0.12, 0.08, 0.12); }
+  function playWrong(){ playTone(240, 'sawtooth', 0.18, 0.15); }
+  function playSuccess(){
+    // short arpeggio
+    playTone(800, 'sine', 0.12, 0.12, 0);
+    playTone(1000, 'sine', 0.12, 0.11, 0.12);
+    playTone(1200, 'sine', 0.18, 0.09, 0.24);
+  }
+
+  // resume context on first user gesture for mobile browsers
+  function ensureResume(){
+    if(ctx.state === 'suspended'){
+      ctx.resume().catch(()=>{ /* ignore */ });
+    }
+  }
+
+  return { playClick, playCorrect, playWrong, playSuccess, ensureResume };
+})();
+
+/* ================= DATA ================= */
+const MARVEL_QA = [
+  {q:"Как зовут сестру Т'Чаллы (Черной Пантеры)?", a:"Шури", options:["Шури","Наташа","Пеппер","Джейма"]},
+  {q:"Кто в MCU носит прозвище 'Алая Ведьма'?", a:"Ванда Максимофф", options:["Ванда Максимофф","Наташа Романофф","Пеппер Поттс","Кэрол Дэнверс"]},
+  {q:"Как называется молот Тора?", a:"Мьёльнир", options:["Мьёльнир","Гунгнир","Жало","Старфорж"]},
+  {q:"Какой металл основа щита Капитана Америки?", a:"Вибраниум", options:["Вибраниум","Адамантий","Палладий","Сталь"]},
+  {q:"Кто пожертвовал собой ради Камня Души в 'Финале'?", a:"Наташа", options:["Наташа","Капитан Америка","Тони Старк","Брюс Бэннер"]},
+  {q:"Как зовут дочь Тони Старка?", a:"Морган", options:["Морган","Пеппер","Лора","Скарлет"]},
+  {q:"Что означает TVA в сериале 'Локи'?", a:"Time Variance Authority", options:["Time Variance Authority","Temporal Vault Agency","Time Vector Admin","Total Variance Authority"]},
+  {q:"Кто играет Тора в MCU?", a:"Крис Хемсворт", options:["Крис Хемсворт","Крис Эванс","Роберт Дауни мл.","Крис Пратт"]},
+  {q:"Кто является Чёрной Вдовой?", a:"Наташа Романофф", options:["Наташа Романофф","Шури","Гамора","Мэгги"]},
+  {q:"Кто — Человек-муравей?", a:"Скотт Лэнг", options:["Скотт Лэнг","Хэнк Пим","Эрик О'Грэйв","Стив Роджерс"]},
+  {q:"Кто основатель S.H.I.E.L.D. (в классическом понимании)?", a:"Ник Фьюри", options:["Ник Фьюри","Говард Старк","Ховард Пим","Тони Старк"]},
+  {q:"Кто создал JARVIS?", a:"Тони Старк", options:["Тони Старк","Хэнк Пим","Брюс Бэннер","Ник Фьюри"]},
+  {q:"Как зовут кузнеца-гнома, создавшего оружие?", a:"Эйтри", options:["Эйтри","Брок","Фафнир","Торун"]},
+  {q:"Кто возглавляет 'Стражей Галактики'?", a:"Питер Квилл", options:["Питер Квилл","Тони Старк","Ронан","Локи"]},
+  {q:"Кто играет Человека-паука в MCU (новая волна)?", a:"Том Холланд", options:["Том Холланд","Тоби Магуайр","Эндрю Гарфилд","Том Хиддлстон"]},
+  {q:"Кто возлюбленная Тони Старка?", a:"Пеппер Поттс", options:["Пеппер Поттс","Шури","Ванда","Морган"]},
+  {q:"Какой металл отравил Тони?", a:"Палладий", options:["Палладий","Вибраниум","Адамантий","Железо"]},
+  {q:"Как зовут брата Тора?", a:"Локи", options:["Локи","Бальдр","Хеймдалль","Грим"]},
+  {q:"Кто сражался с Тором на арене в 'Рагнарёке'?", a:"Халк", options:["Халк","Локи","Валкирия","Один"]},
+  {q:"Что такое AIM?", a:"Advanced Idea Mechanics", options:["Advanced Idea Mechanics","Time Variance Authority","S.H.I.E.L.D.","HYDRA"]}
+];
+
+/* ================= STATE ================= */
+const mainBtn = document.getElementById('mainBtn');
+const modal = document.getElementById('modal');
+const modalInner = document.getElementById('modalInner');
+
+let step = 0;
+let clickCount = 0;
+let tttUserWins = 0;
+let extraTurn = false; // Для морского боя
+let botExtraTurn = false; // Для морского боя - доп. ход бота
+
+/* resume audio on first gesture to satisfy browsers */
+function resumeAudioOnce(){
+  AudioEngine.ensureResume();
+  document.removeEventListener('click', resumeAudioOnce);
+}
+document.addEventListener('click', resumeAudioOnce);
+
+/* ================ UTILITIES ================ */
+function openModal(html, showCloseButton = false){
+  modalInner.classList.remove('modal-hide');
+  modalInner.innerHTML = html;
+  document.body.classList.add('modal-open'); // Добавляем класс для скрытия SpeedRun элементов
+  
+  // Добавляем кнопку закрытия если в режиме тестирования
+  if (testingFromAdmin) {
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'close-modal-btn';
+    closeBtn.innerHTML = '&times;';
+    closeBtn.onclick = () => {
+      AudioEngine.playClick();
+      testingFromAdmin = false;
+      closeModalSmooth();
+    };
+    modalInner.prepend(closeBtn);
+  }
+  
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden','false');
+  requestAnimationFrame(()=> modalInner.classList.remove('modal-hide'));
+}
+
+function closeModalSmooth(callback){
+  modalInner.classList.add('modal-hide');
+  setTimeout(()=>{
+    modal.style.display = 'none';
+    modalInner.classList.remove('modal-hide');
+    modal.setAttribute('aria-hidden','true');
+    document.body.classList.remove('modal-open'); // Убираем класс
+    if(typeof callback === 'function') callback();
+  }, 320);
+}
+
+function sampleArray(arr, n){
+  const copy = arr.slice();
+  const res = [];
+  for(let i=0;i<n && copy.length>0;i++){
+    const idx = Math.floor(Math.random()*copy.length);
+    res.push(copy.splice(idx,1)[0]);
+  }
+  return res;
+}
+
+function escapeHtml(s){ 
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); 
+}
+
+/* ================ MAIN FLOW ================ */
+mainBtn.addEventListener('click', ()=>{
+  AudioEngine.playClick();
+  if (currentUser) {
+    incrementStat(currentUser.username, 'attempts');
+  }
+  
+  if(step===0) showAge();
+  else if(step===1) showRobotCaptcha();
+  else if(step===2) showMathCaptcha();
+  else if(step===3) showClickCaptcha();
+  else if(step===4) showCopyrightCheck();
+  else if(step===5) showAdHitVPN();
+  else if(step===6) showTicTacToe();
+  else if(step===7) showMarvelQuiz();
+  else if(step===8) showAdKettle();
+  else if(step===9) showBattleshipCaptcha();
+  else if(step===10) showRating();
+  else if(step===11) {
+    // Перед финальной проверкой добавляем опыт
+    if (currentUser && !testingFromAdmin) {
+      // Базовый опыт за прохождение
+      let xpEarned = 50;
+      
+      // Дополнительный опыт за скорость (если SpeedRun активен)
+      if (speedRunActive) {
+        const time = getSpeedRunTime() / 1000; // в секундах
+        // Чем быстрее, тем больше опыта (максимум 150 за скорость)
+        const speedBonus = Math.max(0, 150 - Math.floor(time / 10));
+        xpEarned += speedBonus;
+      }
+      
+      // Добавляем опыт
+      const newXP = addXP(currentUser.username, xpEarned);
+      const levelInfo = getLevelInfo(currentUser.username);
+      
+      // Обновляем статистику
+      const stats = getStats(currentUser.username);
+      stats.totalXP = newXP;
+      saveStats(currentUser.username, stats);
+      
+      // Показываем уведомление о получении опыта
+      openModal(`
+        <h3>🎉 Опыт получен!</h3>
+        <p>Вы получили <strong style="color: #FFD700">${xpEarned} XP</strong> за прохождение!</p>
+        <p>Текущий уровень: <strong>${levelInfo.level}</strong></p>
+        <p>Всего опыта: <strong>${newXP} XP</strong></p>
+        <div style="margin-top: 20px;">
+          <button id="continueBtn" style="padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 8px; cursor: pointer;">
+            Продолжить
+          </button>
+        </div>
+      `);
+      
+      document.getElementById('continueBtn').onclick = () => {
+        AudioEngine.playClick();
+        closeModalSmooth(() => {
+          showFinalIPCheck();
+        });
+      };
+    } else {
+      showFinalIPCheck();
+    }
+  }
+});
+
+/* ------------- Step 0: age ------------- */
+function showAge(){
+  openModal(`<h3>Подтверждение возраста</h3><p>Доступ 18+</p><div class="choice"><button id="ageYes">Да, мне есть 18</button><button id="ageNo">Нет</button></div>`, testingFromAdmin);
+  document.getElementById('ageYes').onclick = ()=>{ AudioEngine.playClick(); closeModalSmooth(()=>{ mainBtn.querySelector('span').textContent='Подтвердить и запустить'; step = 1; }); };
+  document.getElementById('ageNo').onclick = ()=>{ 
+    AudioEngine.playClick(); 
+    openModal('<p>Доступ запрещён 😢</p>', testingFromAdmin); 
+    setTimeout(() => { closeModalSmooth(); }, 2000);
+  };
+}
+
+/* ------------- Step 1: robot checkbox ------------- */
+function showRobotCaptcha(){
+  openModal(`<h3>Проверка безопасности</h3><label style="display:inline-flex;align-items:center;gap:8px;margin-top:8px"><input id="robotChk" type="checkbox"> <span>Я не робот</span></label>`, testingFromAdmin);
+  document.getElementById('robotChk').onchange = (e)=>{ AudioEngine.playClick(); if(e.target.checked){ AudioEngine.playCorrect(); closeModalSmooth(()=>{ step = 2; }); } };
+}
+
+/* ------------- Step 2: math triple ------------- */
+function generateMathTriple(){
+  const a1 = Math.floor(Math.random()*9)+1, b1 = Math.floor(Math.random()*9)+1;
+  const q1 = `${a1} + ${b1}`, ans1 = a1 + b1;
+  const useMult = Math.random() < 0.5;
+  let q2, ans2;
+  if(useMult){ const a2 = Math.floor(Math.random()*8)+2, b2 = Math.floor(Math.random()*8)+2; q2 = `${a2} × ${b2}`; ans2 = a2*b2; }
+  else { const a2 = Math.floor(Math.random()*40)+10, b2 = Math.floor(Math.random()*40)+10; q2 = `${a2} + ${b2}`; ans2 = a2 + b2; }
+  const mode = Math.floor(Math.random()*3);
+  let q3, ans3;
+  if(mode===0){ const a3=Math.floor(Math.random()*10)+11, b3=Math.floor(Math.random()*6)+11; q3=`${a3} × ${b3}`; ans3=a3*b3; }
+  else if(mode===1){ const a3=Math.floor(Math.random()*90)+50, b3=Math.floor(Math.random()*40)+10; q3=`${a3} − ${b3}`; ans3=a3-b3; }
+  else { const x=Math.floor(Math.random()*9)+1, coef=Math.floor(Math.random()*4)+2, add=Math.floor(Math.random()*10)+1; const total = coef*x + add; q3=`Найдите x: ${coef}·x + ${add} = ${total}`; ans3=x; }
+  return [{q:q1,ans:ans1},{q:q2,ans:ans2},{q:q3,ans:ans3}];
+}
+
+function showMathCaptcha(){
+  const triple = generateMathTriple();
+  let idx = 0;
+  function render(){
+    openModal(`<h3>Математическая проверка (3 вопроса)</h3>
+      <div><div class="quiz-q">${escapeHtml(triple[idx].q)}</div>
+      <input id="mathInp" type="text" inputmode="numeric" style="width:160px;padding:10px;border-radius:8px;border:1px solid #222;text-align:center" />
+      <div class="choice" style="margin-top:12px"><button id="mathNext">Ответить</button></div>
+      <div class="small" style="margin-top:10px">Вопрос ${idx+1} из 3</div></div>`, testingFromAdmin);
+    document.getElementById('mathNext').onclick = ()=>{
+      AudioEngine.playClick();
+      const user = document.getElementById('mathInp').value.trim();
+      if(user === ''){ alert('Введите ответ'); AudioEngine.playWrong(); return; }
+      if(String(user) === String(triple[idx].ans)){
+        AudioEngine.playCorrect();
+        if (currentUser) {
+          incrementStat(currentUser.username, 'mathSolved');
+        }
+        idx++;
+        if(idx >= triple.length){
+          AudioEngine.playSuccess();
+          closeModalSmooth(()=>{ step = 3; });
+        } else render();
+      } else {
+        AudioEngine.playWrong();
+        if (currentUser) {
+          incrementStat(currentUser.username, 'wrongAnswers');
+        }
+        alert('Неверно. Тест будет перезапущен.');
+        closeModalSmooth(()=>{ setTimeout(showMathCaptcha, 220); });
+      }
+    };
+  }
+  render();
+}
+
+/* ------------- Step 3: click captcha (15 clicks) ------------- */
+function showClickCaptcha(){
+  clickCount = 0;
+  openModal(`<h3>Кликните 15 раз по окну</h3><p id="clickText" style="margin-top:8px">Клики: 0 / 15</p><p class="small" style="margin-top:8px">Кликните по любому месту внутри этого окна</p>`, testingFromAdmin);
+  const clickText = document.getElementById('clickText');
+  const handler = () => {
+    clickCount++;
+    AudioEngine.playClick();
+    if (currentUser) {
+      incrementStat(currentUser.username, 'totalClicks');
+    }
+    clickText.textContent = `Клики: ${clickCount} / 15`;
+    if(clickCount >= 15){
+      modalInner.removeEventListener('click', handler);
+      AudioEngine.playSuccess();
+      closeModalSmooth(()=>{ step = 4; });
+    }
+  };
+  modalInner.addEventListener('click', handler);
+}
+
+/* ------------- Step 4: copyright check ------------- */
+function showCopyrightCheck(){
+  openModal(`<h3>Проверка авторских прав и возрастного ограничения</h3><p id="percent">0%</p><div class="progress"><div class="bar" id="bar"></div></div>`, testingFromAdmin);
+  const bar = document.getElementById('bar'), percent = document.getElementById('percent');
+  let p = 0, reached87At = null;
+  const t = setInterval(()=>{
+    if(p < 87) p += Math.random()*12 + 4;
+    else { if(reached87At===null) reached87At=Date.now(); p += Math.random()*0.9 + 0.2; if(Date.now()-reached87At>12000) p += Math.random()*8 + 6; }
+    if(p >= 98.5) p = 100;
+    bar.style.width = Math.floor(p) + '%';
+    percent.textContent = Math.floor(p) + '%';
+    if(p >= 100){ clearInterval(t); AudioEngine.playClick(); setTimeout(()=>{ closeModalSmooth(()=>{ step = 5; }); }, 600); }
+  }, 380);
+}
+
+/* ------------- Step 5: HitVPN ad ------------- */
+function showAdHitVPN(){
+  openModal(`<div class="ad-content"><h3>Реклама HitVPN</h3><p>HitVPN — независимая VPN-утилита, совместимая с конфигурациями от любых VPN-провайдеров. <strong>1 месяц пользования бесплатно!</strong></p><div style="text-align:center;margin-top:10px"><a class="btn-link" href="https://t.me/hitvpnbot?start=155288606491745" target="_blank" rel="noopener">Перейти к HitVPN</a></div><div style="text-align:center;margin-top:14px"><button id="skipHit" class="skip-inline" disabled>Пропустить (5)</button></div></div>`, testingFromAdmin);
+  const skipBtn = document.getElementById('skipHit');
+  let skipTime = 5, totalTime = 15;
+  skipBtn.textContent = `Пропустить (${skipTime})`; skipBtn.disabled = true;
+  const si = setInterval(()=>{ skipTime--; if(skipTime<=0){ skipBtn.disabled=false; skipBtn.textContent='Пропустить'; clearInterval(si);} else skipBtn.textContent=`Пропустить (${skipTime})`; },1000);
+  const adTO = setTimeout(()=>{ 
+    if(step===5) {
+      if (currentUser) {
+        incrementStat(currentUser.username, 'adsWatched');
+      }
+      closeModalSmooth(()=>{ step = 6; }); 
+    }
+  }, totalTime*1000);
+  skipBtn.onclick = ()=>{ 
+    if(skipBtn.disabled) return; 
+    AudioEngine.playClick(); 
+    clearTimeout(adTO); 
+    if (currentUser) {
+      incrementStat(currentUser.username, 'adsWatched');
+    }
+    closeModalSmooth(()=>{ step = 6; }); 
+  };
+}
+
+/* ------------- Step 6: Tic-Tac-Toe ------------- */
+function showTicTacToe(){
+  const playerStarts = Math.random() < 0.5;
+  const playerSymbol = playerStarts ? 'X' : 'O';
+  const botSymbol = playerStarts ? 'O' : 'X';
+
+  openModal(`<h3>Капча: крестики-нолики</h3><p class="small">Нужно набрать 2 побед. Текущие победы: <span id="winsCount">${tttUserWins}</span>/2</p><p class="small" style="margin-top:6px">Первым ходит: <strong>${playerStarts ? 'Вы (X)' : 'Бот (X)'}</strong></p><div id="tttBoard" class="ttt-board"></div><div class="ttt-msg" id="tttMsg" style="margin-top:10px">Игрок: <strong id="youSym">${playerSymbol}</strong></div><div id="tttControls" style="margin-top:10px"></div>`, testingFromAdmin);
+
+  const boardEl = document.getElementById('tttBoard');
+  const msgEl = document.getElementById('tttMsg');
+  const winsCountEl = document.getElementById('winsCount');
+
+  let cells = Array(9).fill(null);
+  const PLAYER = playerSymbol, BOT = botSymbol;
+
+  function render(){
+    boardEl.innerHTML = '';
+    for(let i=0;i<9;i++){
+      const cell = document.createElement('div');
+      cell.className = 'ttt-cell';
+      if(cells[i] === 'X') { cell.classList.add('x'); cell.textContent = '✕'; }
+      else if(cells[i] === 'O') { cell.classList.add('o'); cell.textContent = '◯'; }
+      else { cell.textContent = ''; }
+      cell.dataset.idx = i;
+      cell.onclick = () => {
+        const moves = cells.filter(Boolean).length;
+        const isPlayersTurn = ((moves % 2 === 0) && playerStarts) || ((moves % 2 === 1) && !playerStarts);
+        if(cells[i] || isFinished() || !isPlayersTurn) return;
+        cells[i] = PLAYER;
+        AudioEngine.playClick();
+        render();
+        if(checkAndHandleEnd(true)) return;
+        setTimeout(()=>{ botMove(); render(); checkAndHandleEnd(false); }, 280);
+      };
+      boardEl.appendChild(cell);
+    }
+  }
+
+  function getWinner(){
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(const w of wins){
+      const [a,b,c] = w;
+      if(cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) return { winner: cells[a], line: w };
+    }
+    if(cells.every(v=>v !== null)) return { winner: 'draw', line: null };
+    return { winner: null, line: null };
+  }
+
+  function highlightWin(line){
+    if(!line) return;
+    line.forEach(i=>{ const el = boardEl.querySelector(`[data-idx='${i}']`); if(el) el.classList.add('win'); });
+  }
+
+  function isFinished(){ return getWinner().winner !== null; }
+
+  function checkAndHandleEnd(justPlayerMoved){
+    const res = getWinner();
+    if(res.winner === PLAYER){
+      tttUserWins++;
+      winsCountEl.textContent = tttUserWins;
+      highlightWin(res.line);
+      AudioEngine.playSuccess();
+      msgEl.textContent = `Вы выиграли раунд! (${tttUserWins}/2)`;
+      if(tttUserWins >= 2){
+        setTimeout(()=>{ closeModalSmooth(()=>{ step = 7; }); }, 700);
+      } else {
+        setTimeout(()=>{ closeModalSmooth(()=>{ showTicTacToe(); }); }, 900);
+      }
+      return true;
+    } else if(res.winner === BOT){
+      highlightWin(res.line);
+      AudioEngine.playWrong();
+      if (currentUser) {
+        incrementStat(currentUser.username, 'tttLosses');
+      }
+      msgEl.textContent = 'Бот выиграл раунд. Перезапуск раунда.';
+      const ctrlEl = document.getElementById('tttControls');
+      ctrlEl.innerHTML = '';
+      const retryBtn = document.createElement('button');
+      retryBtn.textContent = 'Перезапустить раунд';
+      retryBtn.style.padding='8px 12px'; retryBtn.style.border='none'; retryBtn.style.borderRadius='8px';
+      retryBtn.style.background='#ff3b3b'; retryBtn.style.color='#fff'; retryBtn.style.cursor='pointer';
+      retryBtn.onclick = ()=>{ AudioEngine.playClick(); closeModalSmooth(()=>{ showTicTacToe(); }); };
+      ctrlEl.appendChild(retryBtn);
+      return true;
+    } else if(res.winner === 'draw'){
+      msgEl.textContent = 'Ничья! Перезапуск раунда.';
+      const ctrlEl = document.getElementById('tttControls');
+      ctrlEl.innerHTML = '';
+      const retryBtn = document.createElement('button');
+      retryBtn.textContent = 'Перезапустить раунд';
+      retryBtn.style.padding='8px 12px'; retryBtn.style.border='none'; retryBtn.style.borderRadius='8px';
+      retryBtn.style.background='#ff3b3b'; retryBtn.style.color='#fff'; retryBtn.style.cursor='pointer';
+      retryBtn.onclick = ()=>{ AudioEngine.playClick(); closeModalSmooth(()=>{ showTicTacToe(); }); };
+      ctrlEl.appendChild(retryBtn);
+      return true;
+    }
+    return false;
+  }
+
+  function botMove(){
+    const randomMove = Math.random() < 0.5;
+    
+    const winMove = findWinningMove(BOT);
+    if(winMove !== -1 && !randomMove){ cells[winMove] = BOT; return; }
+    
+    const blockMove = findWinningMove(PLAYER);
+    if(blockMove !== -1 && !randomMove){ cells[blockMove] = BOT; return; }
+    
+    if(cells[4] === null && Math.random() < 0.7){ cells[4] = BOT; return; }
+    
+    const emptyCells = [];
+    for(let i=0;i<9;i++) if(cells[i] === null) emptyCells.push(i);
+    if(emptyCells.length > 0){
+      const randomIndex = Math.floor(Math.random() * emptyCells.length);
+      cells[emptyCells[randomIndex]] = BOT;
+    }
+  }
+
+  function findWinningMove(sym){
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(const w of wins){
+      const [a,b,c] = w;
+      const vals=[cells[a],cells[b],cells[c]];
+      const countSym = vals.filter(v=>v===sym).length;
+      const countNull = vals.filter(v=>v===null).length;
+      if(countSym===2 && countNull===1){ if(cells[a]===null) return a; if(cells[b]===null) return b; if(cells[c]===null) return c; }
+    }
+    return -1;
+  }
+
+  if(BOT === 'X'){ setTimeout(()=>{ botMove(); render(); }, 220); }
+  render();
+}
+
+/* ------------- Step 7: Marvel quiz ------------- */
+function showMarvelQuiz(){
+  const pool = sampleArray(MARVEL_QA, Math.min(10, MARVEL_QA.length));
+  let idx = 0, score = 0;
+  function showQuestion(){
+    const item = pool[idx];
+    const opts = item.options.slice();
+    for(let i=opts.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [opts[i],opts[j]]=[opts[j],opts[i]]; }
+    openModal(`<h3>Викторина Marvel (${idx+1}/${pool.length})</h3><div class="quiz-q">${escapeHtml(item.q)}</div><div class="quiz-opts" id="opts"></div><div class="small" style="margin-top:10px">Нужно набрать ≥70% (${Math.ceil(0.7*pool.length)} правильных).</div>`, testingFromAdmin);
+    const optsEl = document.getElementById('opts');
+    for(const ch of opts){
+      const b = document.createElement('button'); b.textContent = ch;
+      b.onclick = ()=>{ 
+        AudioEngine.playClick(); 
+        if(ch === item.a){
+          AudioEngine.playCorrect(); 
+          score++; 
+        } else { 
+          AudioEngine.playWrong(); 
+          if (currentUser) {
+            incrementStat(currentUser.username, 'wrongAnswers');
+          }
+        } 
+        idx++; 
+        if(idx >= pool.length){ 
+          closeModalSmooth(()=>{ 
+            const pass = (score >= Math.ceil(0.7*pool.length)); 
+            if(pass){ 
+              AudioEngine.playSuccess(); 
+              openModal(`<h3>Поздравляем!</h3><p class="result-good">Вы набрали ${score}/${pool.length} — тест пройден.</p>`, testingFromAdmin); 
+              setTimeout(()=>{ closeModalSmooth(()=>{ step = 8; }); }, 800); 
+            } else { 
+              openModal(`<h3>Тест не пройден</h3><p class="result-bad">Вы набрали ${score}/${pool.length}. Нужно минимум ${Math.ceil(0.7*pool.length)}.</p><div class="choice"><button id="retryQuiz">Пройти заново</button></div>`, testingFromAdmin); 
+              document.getElementById('retryQuiz').onclick = ()=>{ AudioEngine.playClick(); closeModalSmooth(()=>{ showMarvelQuiz(); }); } 
+            } 
+          }); 
+        } else showQuestion(); 
+      };
+      optsEl.appendChild(b);
+    }
+  }
+  showQuestion();
+}
+
+/* ------------- Step 8: kettle ad ------------- */
+function showAdKettle(){
+  openModal(`<div class="ad-content"><h3>Реклама: Чайник на Ozon</h3><p>Горячая новинка в каталоге Ozon — стильный электрический чайник с быстрым нагревом и автоматическим отключением. Отличный подарок и удобный помощник на кухне.</p><div style="text-align:center;margin-top:10px"><a class="btn-link" href="https://www.ozon.ru" target="_blank" rel="noopener">Посмотреть на Ozon</a></div><div style="text-align:center;margin-top:14px"><button id="skipKettle" class="skip-inline" disabled>Пропустить (5)</button></div></div>`, testingFromAdmin);
+  const skipBtn = document.getElementById('skipKettle');
+  let skipTime=5, totalTime=15; skipBtn.textContent=`Пропустить (${skipTime})`; skipBtn.disabled=true;
+  const si = setInterval(()=>{ skipTime--; if(skipTime<=0){ skipBtn.disabled=false; skipBtn.textContent='Пропустить'; clearInterval(si);} else skipBtn.textContent=`Пропустить (${skipTime})`; },1000);
+  const adTO = setTimeout(()=>{ 
+    if(step===8) {
+      if (currentUser) {
+        incrementStat(currentUser.username, 'adsWatched');
+      }
+      closeModalSmooth(()=>{ step = 9; }); 
+    }
+  }, totalTime*1000);
+  skipBtn.onclick = ()=>{ 
+    if(skipBtn.disabled) return; 
+    AudioEngine.playClick(); 
+    clearTimeout(adTO); 
+    if (currentUser) {
+      incrementStat(currentUser.username, 'adsWatched');
+    }
+    closeModalSmooth(()=>{ step = 9; }); 
+  };
+}
+
+/* ------------- Step 9: Морской бой - ИСПРАВЛЕННЫЙ И УМНЫЙ БОТ ------------- */
+function showBattleshipCaptcha() {
+    battleshipGameActive = true;
+    const boardSize = 10;
+    let playerBoard = Array(boardSize).fill().map(() => Array(boardSize).fill(0));
+    let botBoard = Array(boardSize).fill().map(() => Array(boardSize).fill(0));
+    let gameOver = false;
+    let playerTurn = true;
+    let lastBotHit = null;
+    let botDirection = null;
+    let botSmartMode = false;
+    let botHitsInCurrentShip = [];
+    let playerTimer = null;
+    let timeLeft = 20;
+    
+    // Сбросим флаги дополнительных ходов
+    extraTurn = false;
+    botExtraTurn = false;
+    
+    // Корабли: [размер, количество]
+    const shipConfigs = [[4,1], [3,2], [2,3], [1,4]];
+    let playerShips = [];
+    let botShips = [];
+    let playerShipsRemaining = 10;
+    let botShipsRemaining = 10;
+
+    // Функция для отметки клеток вокруг потопленного корабля
+    function markAroundShip(ship, board, isPlayerBoard = false) {
+        for (const cell of ship.cells) {
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    const r = cell.row + dr;
+                    const c = cell.col + dc;
+                    if (r >= 0 && r < boardSize && c >= 0 && c < boardSize) {
+                        if (board[r][c] === 0 || board[r][c] === 1 || board[r][c] === 'X') {
+                            board[r][c] = 'B';
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Отслеживание кораблей
+    function trackShip(board, ships, row, col, size, vertical) {
+        const shipCells = [];
+        for(let k = 0; k < size; k++) {
+            const r = row + (vertical ? k : 0);
+            const c = col + (vertical ? 0 : k);
+            shipCells.push({row: r, col: c});
+        }
+        ships.push({
+            size: size,
+            cells: shipCells,
+            hits: 0,
+            sunk: false
+        });
+    }
+
+    // Проверка, можно ли разместить корабль
+    function canPlaceShip(board, row, col, size, vertical) {
+        // Проверка границ
+        if (vertical && row + size > boardSize) return false;
+        if (!vertical && col + size > boardSize) return false;
+        
+        // Проверка на пересечение и касание
+        for (let i = -1; i <= size; i++) {
+            for (let j = -1; j <= 1; j++) {
+                const checkRow = row + (vertical ? i : j);
+                const checkCol = col + (vertical ? j : i);
+                if (checkRow >= 0 && checkRow < boardSize && checkCol >= 0 && checkCol < boardSize) {
+                    if (board[checkRow][checkCol] === 1) return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // Размещение кораблей
+    function placeShips(board, ships) {
+        for (const [size, count] of shipConfigs) {
+            for (let n = 0; n < count; n++) {
+                let placed = false;
+                while (!placed) {
+                    const vertical = Math.random() > 0.5;
+                    const row = Math.floor(Math.random() * (boardSize - (vertical ? size : 0)));
+                    const col = Math.floor(Math.random() * (boardSize - (vertical ? 0 : size)));
+                    
+                    if (canPlaceShip(board, row, col, size, vertical)) {
+                        for (let k = 0; k < size; k++) {
+                            const r = row + (vertical ? k : 0);
+                            const c = col + (vertical ? 0 : k);
+                            board[r][c] = 1;
+                        }
+                        trackShip(board, ships, row, col, size, vertical);
+                        placed = true;
+                    }
+                }
+            }
+        }
+    }
+
+    placeShips(playerBoard, playerShips);
+    placeShips(botBoard, botShips);
+
+    // Проверка попадания в корабль
+    function checkHit(board, ships, row, col) {
+        for (const ship of ships) {
+            for (const cell of ship.cells) {
+                if (cell.row === row && cell.col === col) {
+                    return ship;
+                }
+            }
+        }
+        return null;
+    }
+
+    // Обновление статуса корабля
+    function updateShipStatus(ship, board, row, col, isPlayerBoard = false) {
+        ship.hits++;
+        
+        // Проверяем, потоплен ли корабль
+        if (ship.hits === ship.size) {
+            ship.sunk = true;
+            
+            // Пометить все клетки корабля как потопленные (красные)
+            for (const cell of ship.cells) {
+                board[cell.row][cell.col] = 'S';
+            }
+            
+            // Отметить зону вокруг потопленного корабля (серые)
+            markAroundShip(ship, board, isPlayerBoard);
+            
+            // Обновляем статистику
+            if (!isPlayerBoard && currentUser) {
+                incrementStat(currentUser.username, 'shipsSunk');
+            }
+            
+            return true; // Корабль потоплен
+        } else {
+            // Если не потоплен, отмечаем как попадание (зеленые)
+            board[row][col] = 'X';
+            return false; // Корабль ранен
+        }
+    }
+
+    // Обновление счетчиков кораблей
+    function updateShipCounters() {
+        playerShipsRemaining = playerShips.filter(ship => !ship.sunk).length;
+        botShipsRemaining = botShips.filter(ship => !ship.sunk).length;
+    }
+
+    // Таймер хода игрока
+    function startPlayerTimer() {
+        clearInterval(playerTimer);
+        timeLeft = 20;
+        updateTurnIndicator();
+        playerTimer = setInterval(() => {
+            timeLeft--;
+            updateTurnIndicator();
+            if (timeLeft <= 0) {
+                clearInterval(playerTimer);
+                // Время вышло
+                playerTurn = false;
+                extraTurn = false;
+                updateTurnIndicator();
+                // Бот будет ходить через 1.5-3 секунды
+                setTimeout(() => makeBotMove(), 1500 + Math.random() * 1500);
+            }
+        }, 1000);
+    }
+
+    function stopPlayerTimer() {
+        clearInterval(playerTimer);
+    }
+
+    function updateTurnIndicator() {
+        const turnIndicator = document.getElementById('turnIndicator');
+        if (turnIndicator) {
+            if (playerTurn) {
+                turnIndicator.innerHTML = `<div class="turn-indicator player-turn">Ваш ход: ${timeLeft} сек. ⏰</div>`;
+            } else {
+                turnIndicator.innerHTML = `<div class="turn-indicator bot-turn">Ход противника</div>`;
+            }
+        }
+    }
+
+    // Умный ход бота (улучшенный алгоритм)
+    function smartBotMove() {
+        let candidates = [];
+        
+        // Если бот попал в предыдущий ход, переходим в режим "охоты"
+        if (lastBotHit && !botSmartMode) {
+            botSmartMode = true;
+            botHitsInCurrentShip = [lastBotHit];
+            // Пробуем найти направление
+            const directions = [[-1,0],[1,0],[0,-1],[0,1]];
+            for (const [dr, dc] of directions) {
+                const r = lastBotHit.row + dr;
+                const c = lastBotHit.col + dc;
+                if (r >= 0 && r < boardSize && c >= 0 && c < boardSize) {
+                    if (playerBoard[r][c] === 0 || playerBoard[r][c] === 1 || playerBoard[r][c] === 'B') {
+                        candidates.push({row: r, col: c, priority: 3}); // Высокий приоритет
+                    }
+                }
+            }
+        }
+        
+        // Если бот уже в режиме охоты и знает направление
+        if (botSmartMode && botHitsInCurrentShip.length > 0) {
+            const lastHit = botHitsInCurrentShip[botHitsInCurrentShip.length - 1];
+            
+            // Если направление не определено, пробуем все 4 направления
+            if (!botDirection) {
+                const directions = [[-1,0],[1,0],[0,-1],[0,1]];
+                for (const [dr, dc] of directions) {
+                    const r = lastHit.row + dr;
+                    const c = lastHit.col + dc;
+                    if (r >= 0 && r < boardSize && c >= 0 && c < boardSize) {
+                        if (playerBoard[r][c] === 0 || playerBoard[r][c] === 1 || playerBoard[r][c] === 'B') {
+                            candidates.push({row: r, col: c, priority: 3});
+                        }
+                    }
+                }
+            } else {
+                // Продолжаем в том же направлении
+                const [dr, dc] = botDirection;
+                let r = lastHit.row + dr;
+                let c = lastHit.col + dc;
+                
+                // Пробуем в текущем направлении
+                while (r >= 0 && r < boardSize && c >= 0 && c < boardSize) {
+                    if (playerBoard[r][c] === 'X' || playerBoard[r][c] === 'S') {
+                        // Уже стреляли здесь, идем дальше
+                        r += dr;
+                        c += dc;
+                        continue;
+                    }
+                    if (playerBoard[r][c] === 0 || playerBoard[r][c] === 1 || playerBoard[r][c] === 'B') {
+                        candidates.push({row: r, col: c, priority: 4}); // Очень высокий приоритет
+                        break;
+                    }
+                    break;
+                }
+                
+                // Если в текущем направлении нет вариантов, пробуем противоположное
+                const oppositeDir = [-dr, -dc];
+                r = botHitsInCurrentShip[0].row + oppositeDir[0];
+                c = botHitsInCurrentShip[0].col + oppositeDir[1];
+                
+                if (r >= 0 && r < boardSize && c >= 0 && c < boardSize) {
+                    if (playerBoard[r][c] === 0 || playerBoard[r][c] === 1 || playerBoard[r][c] === 'B') {
+                        candidates.push({row: r, col: c, priority: 3});
+                    }
+                }
+            }
+        }
+        
+        // Стратегические клетки (центр и диагонали)
+        const strategicCells = [
+            {row: 4, col: 4, priority: 2},
+            {row: 3, col: 3, priority: 1},
+            {row: 5, col: 5, priority: 1},
+            {row: 3, col: 5, priority: 1},
+            {row: 5, col: 3, priority: 1}
+        ];
+        
+        for (const cell of strategicCells) {
+            if (playerBoard[cell.row][cell.col] === 0 || playerBoard[cell.row][cell.col] === 1 || playerBoard[cell.row][cell.col] === 'B') {
+                candidates.push(cell);
+            }
+        }
+        
+        // Если нет умных кандидатов, ищем случайную свободную клетку
+        if (candidates.length === 0) {
+            const availableCells = [];
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    if (playerBoard[r][c] === 0 || playerBoard[r][c] === 1 || playerBoard[r][c] === 'B') {
+                        availableCells.push({row: r, col: c, priority: 0});
+                    }
+                }
+            }
+            candidates = candidates.concat(availableCells);
+        }
+        
+        // Сортируем кандидатов по приоритету
+        candidates.sort((a, b) => b.priority - a.priority);
+        
+        // Берем кандидатов с наивысшим приоритетом
+        const highPriorityCandidates = candidates.filter(c => c.priority === candidates[0].priority);
+        
+        // Выбираем случайного кандидата среди наивысшего приоритета
+        if (highPriorityCandidates.length > 0) {
+            const randomIndex = Math.floor(Math.random() * highPriorityCandidates.length);
+            return highPriorityCandidates[randomIndex];
+        }
+        
+        // Если что-то пошло не так, берем первого кандидата
+        if (candidates.length > 0) {
+            return candidates[0];
+        }
+        
+        return null;
+    }
+
+    function render() {
+        updateShipCounters();
+        let html = `
+            <h3>Морской бой</h3>
+            <p>Потопите все корабли противника</p>
+            <div class="ship-counter">
+                <div>Ваши корабли: <strong id="playerShipsCount">${playerShipsRemaining}</strong></div>
+                <div>Корабли бота: <strong id="botShipsCount">${botShipsRemaining}</strong></div>
+            </div>
+            <div class="battleship-container">
+                <div>
+                    <p><strong>Ваше поле</strong></p>
+                    <div class="battleship-board player-board" id="playerGrid"></div>
+                </div>
+                <div>
+                    <p><strong>Поле бота</strong></p>
+                    <div class="battleship-board" id="botGrid"></div>
+                </div>
+            </div>
+            <div id="turnIndicator"></div>
+        `;
+
+        openModal(html, testingFromAdmin);
+
+        // Отрисовка поля игрока
+        const playerGrid = document.getElementById('playerGrid');
+        playerGrid.innerHTML = '';
+        for (let r = 0; r < boardSize; r++) {
+            for (let c = 0; c < boardSize; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'battleship-cell';
+                if (playerBoard[r][c] === 1) cell.classList.add('cell-ship');
+                if (playerBoard[r][c] === 'X') cell.classList.add('cell-hit');
+                if (playerBoard[r][c] === 'O') cell.classList.add('cell-miss');
+                if (playerBoard[r][c] === 'S') cell.classList.add('cell-sunk');
+                if (playerBoard[r][c] === 'B') cell.classList.add('cell-blocked');
+                playerGrid.appendChild(cell);
+            }
+        }
+
+        // Отрисовка поля бота
+        const botGrid = document.getElementById('botGrid');
+        botGrid.innerHTML = '';
+        
+        for (let r = 0; r < boardSize; r++) {
+            for (let c = 0; c < boardSize; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'battleship-cell';
+                
+                // Отображаем только промахи, попадания и потопленные корабли
+                if (botBoard[r][c] === 'X') {
+                    cell.classList.add('cell-hit');
+                } else if (botBoard[r][c] === 'O') {
+                    cell.classList.add('cell-miss');
+                } else if (botBoard[r][c] === 'S') {
+                    cell.classList.add('cell-sunk');
+                } else if (botBoard[r][c] === 'B') {
+                    cell.classList.add('cell-blocked');
+                }
+                
+                // Делаем клетку кликабельной только если она не атакована и игра не окончена
+                if (!gameOver && playerTurn && botBoard[r][c] !== 'X' && botBoard[r][c] !== 'O' && botBoard[r][c] !== 'S' && botBoard[r][c] !== 'B') {
+                    cell.onclick = () => makePlayerMove(r, c, cell);
+                } else if (botBoard[r][c] === 'X' || botBoard[r][c] === 'O' || botBoard[r][c] === 'S' || botBoard[r][c] === 'B') {
+                    cell.style.cursor = 'not-allowed';
+                }
+                
+                botGrid.appendChild(cell);
+            }
+        }
+
+        updateTurnIndicator();
+        if (playerTurn) {
+            startPlayerTimer();
+        }
+    }
+
+    function makePlayerMove(row, col, cellElement) {
+        if (gameOver || !playerTurn) return;
+        
+        // Проверяем, можно ли стрелять в эту клетку
+        if (botBoard[row][col] === 'X' || botBoard[row][col] === 'O' || botBoard[row][col] === 'S' || botBoard[row][col] === 'B') return;
+        
+        AudioEngine.playClick();
+        stopPlayerTimer();
+        
+        if (botBoard[row][col] === 1) {
+            const hitShip = checkHit(botBoard, botShips, row, col);
+            if (hitShip) {
+                const sunk = updateShipStatus(hitShip, botBoard, row, col);
+                
+                // Немедленно обновляем отображение
+                if (sunk) {
+                    AudioEngine.playSuccess();
+                    // Обновляем все клетки потопленного корабля
+                    for (const cell of hitShip.cells) {
+                        const cellIndex = cell.row * boardSize + cell.col;
+                        const botCell = document.querySelectorAll('#botGrid .battleship-cell')[cellIndex];
+                        if (botCell) {
+                            botCell.className = 'battleship-cell cell-sunk';
+                        }
+                    }
+                    // Обновляем заблокированные клетки вокруг
+                    for (let r = 0; r < boardSize; r++) {
+                        for (let c = 0; c < boardSize; c++) {
+                            if (botBoard[r][c] === 'B') {
+                                const cellIndex = r * boardSize + c;
+                                const botCell = document.querySelectorAll('#botGrid .battleship-cell')[cellIndex];
+                                if (botCell) {
+                                    botCell.className = 'battleship-cell cell-blocked';
+                                }
+                            }
+                        }
+                    }
+                    extraTurn = true; // Дополнительный ход при уничтожении корабля
+                } else {
+                    AudioEngine.playCorrect();
+                    cellElement.classList.add('cell-hit');
+                    botBoard[row][col] = 'X';
+                    extraTurn = true; // Дополнительный ход при попадании
+                }
+                
+                updateShipCounters();
+                document.getElementById('botShipsCount').textContent = botShipsRemaining;
+            }
+        } else {
+            AudioEngine.playWrong();
+            botBoard[row][col] = 'O';
+            cellElement.classList.add('cell-miss');
+            extraTurn = false;
+            playerTurn = false;
+        }
+
+        updateTurnIndicator();
+        checkWinCondition();
+        
+        if (!gameOver) {
+            if (extraTurn && playerTurn) {
+                // Игрок получает еще один ход
+                startPlayerTimer();
+            } else if (!playerTurn) {
+                // Ход переходит боту через 1.5-3 секунды
+                setTimeout(() => makeBotMove(), 1500 + Math.random() * 1500);
+            }
+        }
+    }
+
+    function makeBotMove() {
+        const move = smartBotMove();
+        if (!move) return;
+        
+        const {row, col} = move;
+        
+        if (playerBoard[row][col] === 1 || playerBoard[row][col] === 'B') {
+            const hitShip = checkHit(playerBoard, playerShips, row, col);
+            if (hitShip) {
+                const sunk = updateShipStatus(hitShip, playerBoard, row, col, true);
+                
+                // Обновляем логику умного бота
+                if (!lastBotHit) {
+                    lastBotHit = {row, col};
+                } else if (!botSmartMode) {
+                    // Определяем направление
+                    if (row === lastBotHit.row) {
+                        botDirection = [0, col > lastBotHit.col ? 1 : -1];
+                    } else if (col === lastBotHit.col) {
+                        botDirection = [row > lastBotHit.row ? 1 : -1, 0];
+                    }
+                    botHitsInCurrentShip.push({row, col});
+                } else {
+                    botHitsInCurrentShip.push({row, col});
+                }
+                
+                if (sunk) {
+                    AudioEngine.playSuccess();
+                    // Корабль потоплен
+                    lastBotHit = null;
+                    botDirection = null;
+                    botSmartMode = false;
+                    botHitsInCurrentShip = [];
+                    botExtraTurn = true; // Дополнительный ход при уничтожении корабля
+                } else {
+                    AudioEngine.playCorrect();
+                    playerBoard[row][col] = 'X';
+                    botExtraTurn = true; // Дополнительный ход при попадании
+                }
+                
+                updateShipCounters();
+                document.getElementById('playerShipsCount').textContent = playerShipsRemaining;
+            }
+        } else {
+            AudioEngine.playWrong();
+            playerBoard[row][col] = 'O';
+            botExtraTurn = false;
+            
+            // Если бот промахнулся в режиме охоты, меняем направление
+            if (botSmartMode && botHitsInCurrentShip.length > 1) {
+                if (botDirection) {
+                    botDirection = [-botDirection[0], -botDirection[1]];
+                }
+            }
+        }
+
+        // Немедленно обновляем отображение
+        const playerCells = document.querySelectorAll('#playerGrid .battleship-cell');
+        const index = row * boardSize + col;
+        if (playerCells[index]) {
+            playerCells[index].className = 'battleship-cell';
+            if (playerBoard[row][col] === 'X') playerCells[index].classList.add('cell-hit');
+            if (playerBoard[row][col] === 'O') playerCells[index].classList.add('cell-miss');
+            if (playerBoard[row][col] === 'S') playerCells[index].classList.add('cell-sunk');
+            if (playerBoard[row][col] === 'B') playerCells[index].classList.add('cell-blocked');
+        }
+
+        checkWinCondition();
+        if (!gameOver) {
+            if (botExtraTurn) {
+                // Бот получает еще один ход через 1.5-3 секунды
+                setTimeout(() => makeBotMove(), 1500 + Math.random() * 1500);
+            } else {
+                playerTurn = true;
+                updateTurnIndicator();
+                startPlayerTimer();
+                render();
+            }
+        }
+    }
+
+    function checkWinCondition() {
+        if (botShipsRemaining === 0) {
+            gameOver = true;
+            stopPlayerTimer();
+            AudioEngine.playSuccess();
+            setTimeout(() => {
+                openModal(`
+                    <h3>Победа! 🎉</h3>
+                    <p class="result-good">Вы потопили все корабли противника и прошли капчу!</p>
+                    <div class="choice"><button id="toNextStep">Продолжить</button></div>
+                `, testingFromAdmin);
+                document.getElementById('toNextStep').onclick = () => {
+                    AudioEngine.playClick();
+                    battleshipGameActive = false;
+                    closeModalSmooth(() => { step = 10; });
+                };
+            }, 500);
+            return;
+        }
+        if (playerShipsRemaining === 0) {
+            gameOver = true;
+            stopPlayerTimer();
+            AudioEngine.playWrong();
+            setTimeout(() => {
+                openModal(`
+                    <h3>Поражение! 💥</h3>
+                    <p class="result-bad">Противник потопил все ваши корабли. Попробуйте ещё раз.</p>
+                    <div class="choice"><button id="restartBattle">Играть снова</button></div>
+                `, testingFromAdmin);
+                document.getElementById('restartBattle').onclick = () => {
+                    AudioEngine.playClick();
+                    battleshipGameActive = false;
+                    closeModalSmooth(() => { showBattleshipCaptcha(); });
+                };
+            }, 500);
+            return;
+        }
+    }
+
+    render();
+}
+
+/* ------------- Step 10: rating ------------- */
+function showRating(){
+  openModal(`<h3>Оцените сайт</h3><div class="stars" id="stars"><span class="star" data-val="1">☆</span><span class="star" data-val="2">☆</span><span class="star" data-val="3">☆</span><span class="star" data-val="4">☆</span><span class="star" data-val="5">☆</span></div><textarea id="comment" placeholder="Оставьте комментарий (необязательно)"></textarea><div class="choice" style="margin-top:10px"><button id="submitRating">Отправить</button></div>`, testingFromAdmin);
+  const stars = Array.from(document.querySelectorAll('.star'));
+  let rating = 0;
+  
+  stars.forEach(s=> s.onclick = ()=>{ 
+    AudioEngine.playClick(); 
+    rating = Number(s.dataset.val); 
+    stars.forEach(x=> x.classList.toggle('active', Number(x.dataset.val) <= rating)); 
+    stars.forEach(x=> x.textContent = Number(x.dataset.val) <= rating ? '★' : '☆'); 
+  });
+  
+  document.getElementById('submitRating').onclick = ()=>{ 
+    AudioEngine.playClick(); 
+    if(rating < 5){
+      openModal(`
+        <h3>Упс! 😅</h3>
+        <p>Кажется, вы поставили слишком низкую оценку.</p>
+        <p>Этот шедевр современного веб-дизайна и юмора заслуживает только <strong>5 звёзд</strong>!</p>
+        <p>Пожалуйста, исправьте это недоразумение.</p>
+        <div class="choice" style="margin-top:15px;">
+          <button id="closeError">Понял, исправляю!</button>
+        </div>
+      `, testingFromAdmin);
+      document.getElementById('closeError').onclick = () => {
+        AudioEngine.playClick();
+        closeModalSmooth(() => { });
+      };
+      AudioEngine.playWrong();
+      return;
+    }
+    AudioEngine.playSuccess(); 
+    closeModalSmooth(()=>{ step = 11; });
+  };
+}
+
+/* ------------- Step 11: final IP check ------------- */
+function showFinalIPCheck(){
+  openModal(`<h3>Проверка вашего IP</h3><p id="ipText">Идёт проверка…</p><div class="progress"><div class="bar" id="bar2"></div></div>`, testingFromAdmin);
+  const bar2 = document.getElementById('bar2'); 
+  const ipText = document.getElementById('ipText'); 
+  let p = 0;
+  
+  const t = setInterval(()=>{ 
+    if(Math.random() < 0.12) p -= Math.random()*3; 
+    p += Math.random()*12 + 3; 
+    if(p >= 100) p = 100; 
+    bar2.style.width = Math.floor(p) + '%'; 
+    ipText.textContent = `Идёт проверка… ${Math.floor(p)}%`; 
+    
+    if(p >= 100){ 
+      clearInterval(t); 
+      AudioEngine.playSuccess(); 
+      
+      setTimeout(()=>{ 
+        if (isSpeedRun && speedRunActive) {
+          // В режиме SpeedRun показываем окно завершения
+          showSpeedRunComplete();
+          closeModalSmooth();
+        } else {
+          // В обычном режиме открываем рикролл
+          const link = document.createElement('a');
+          link.href = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&autoplay=1';
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          closeModalSmooth();
+        }
+      }, 700); 
+    } 
+  }, 320);
+}
+
+console.log('Sound-enabled prank ready. Initial step=', step);
+
+}); // DOMContentLoaded
+</script>
+</body>
+</html>
